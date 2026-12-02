@@ -8,85 +8,54 @@ Build a SiWx917 BRD4338A Wi-Fi Thermostat app to evaluate the Matter MQTTS bridg
 - **Dual stack** — Matter + MQTTS on host LwIP
 - **MQTT bridge** — auto-connect after commission / Wi-Fi up; publish filtered attribute reports; inject thermostat commands from MQTT
 
-The same dual-stack project also includes [HTTPS OTA](../https-ota/index.md). This guide covers the MQTTS bridge.
-
 **Project name:** `matter_wifi_soc_thermostat_dual_stack_freertos`
 
-This demo uses TLS 1.2 for MQTT authentication and FreeRTOS Heap3 for memory management. TLS 1.3 is supported for the HTTPS client, and is not used by the MQTTS client.
+This demo uses TLS 1.2 for MQTT authentication and FreeRTOS Heap3 for memory management. TLS 1.3 is not used by the MQTTS client.
 
-## Runtime flow (BaseApplication + Matter shell)
+The same image also needs [HTTPS OTA](../https-ota/index.md) configured before a successful build. This guide covers the MQTTS bridge.
 
-Service lifecycle is owned by `BaseApplication` (not a thermostat AppTask demo):
+## Software and Hardware Requirements
 
-1. After commissioning completes, or on `kWiFiConnectivityChange` with `kConnectivity_Established` while provisioned, `BaseApplication::OnPlatformEvent` calls `MatterMqttClient::Init()`.
-2. `MatterMqttClient` Start / Init / Connect chain: Connect runs from `OnInitDone`. On Connect success, the MQTT bridge inits and subscribes to command topics.
-3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the bridge shuts down.
-4. If Connect fails while Wi-Fi is still up (broker down / unreachable), Connect retries with exponential backoff from `SL_MATTER_MQTT_RECONNECT_*`.
-5. Filtered thermostat attribute writes publish MQTT reports. Inbound MQTT command topics inject Matter commands (e.g. `SetpointRaiseLower`).
+- SiWx917 kit
+- Wi-Fi AP
+- Mosquitto (or other MQTT broker) on the same LAN as the board
+- `chip-tool` or other commissioning tool
+- Serial terminal attached to the device console (Matter shell)
 
-IPv4 for the dual-stack build is controlled by `CHIP_DEVICE_CONFIG_ENABLE_IPV4` in `sl_matter_wifi_config.h` (set to `1` in the generated BRD4338A dual-stack project under `out/`).
+## Create and configure
 
-## Adding Wi-Fi and Matter Extension in Studio
-
-1. Open Simplicity Studio V6 and install SISDK 2026.6 (do not install Matter and Wi-Fi SDK yet).
-2. Once installed, open **SDKs** in settings and select **Add Extension**.
-
-   ![Add Extension settings](../images/add-extension-settings.png)
-3. Add the Matter and Wi-Fi extensions:
-
-   ![Add Matter extension](../images/add-matter-extension.png)
-   ![Add Wi-Fi extension](../images/add-wifi-extension.png)
-   ![Browse extensions](../images/extensions-browse.png)
-4. Once both extensions are added, the SDK should look like this:
-
-   ![SDK with Matter and Wi-Fi extensions](../images/sdk-with-extensions.png)
-5. Customize the demo in the Matter source. Open the Matter source as shown below:
-
-   ![Matter source path](../images/matter-source-path.png)
-6. Apply the changes below in:
-
-- `slc/config/sl_matter_wifi_config.h` (IPv4 enable)
-- `slc/config/sl_matter_mqtt_config.h` (broker endpoint, port, client id, client port, TLS, TLS credentials, username, password, reconnect backoff)
-
-### Connectivity / commissioning logs (`BaseApplication::OnPlatformEvent`)
-
-Event types come from `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start/stop is registered via `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
-
-| Event (`DeviceEventType`) | Condition / payload | Demo log |
-| ------------------------- | ------------------- | -------- |
-| `kWiFiConnectivityChange` | `Result == kConnectivity_Established` and provisioned | `Matter MQTT: Wi-Fi connected, initializing client` |
-| `kWiFiConnectivityChange` | `Result == kConnectivity_Lost` | `Matter MQTT: Wi-Fi lost, disconnecting client` |
-| `kCommissioningComplete` | Commissioning finished | `Matter MQTT: Commissioning complete, initializing client` |
-
-These prints mark when MQTT Init is kicked. Attribute reports and command injection are handled by `MatterMqttBridge` after Connect succeeds.
+1. Create the Studio project as described in [Creating Thermostat Demo in Studio](../index.md#creating-thermostat-demo-in-studio).
+2. Edit the headers below **before** you build and flash. Point them at your LAN broker.
+3. Configure [HTTPS OTA](../https-ota/index.md) as well. A successful build needs both services configured.
+4. [Build and flash](../index.md#build-and-flash), then continue at [How to Test](#how-to-test).
 
 ### Wi-Fi / IPv4 (`slc/config/sl_matter_wifi_config.h`)
 
-| Symbol | Default (source) | Generated dual-stack example | Description |
-| ------ | ---------------- | ---------------------------- | ----------- |
-| `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `0` | `1` | Enable IPv4 on the TCP/IP stack. Dual-stack MQTT demos that use an IPv4 broker need this set to `1`. |
+| Symbol | Default (source) | Set to | Description |
+| ------ | ---------------- | ------ | ----------- |
+| `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `0` | `1` when the broker uses IPv4 | Enable IPv4 on the TCP/IP stack. The generated BRD4338A dual-stack project under `out/` sets this to `1`. |
 
 ### MQTTS / bridge (`slc/config/sl_matter_mqtt_config.h`)
 
-Set these in `sl_matter_mqtt_config.h`. `MatterMqttClient` includes that header. Values must match your LAN broker:
+Set these in `sl_matter_mqtt_config.h`. `MatterMqttClient` includes that header. Values must match your LAN broker.
 
-| Symbol | Default (source) | Description |
-| ------ | ---------------- | ----------- |
-| `SL_MATTER_MQTT_BROKER_ENDPOINT` | `""` | DNS name or IPv4 string for connect. Literals use `sl_net_inet_addr`; otherwise DNS resolve. Must be reachable from the board. |
-| `SL_MATTER_MQTT_BROKER_PORT` | `8883` | Broker TCP port. Use `8883` for TLS, `1883` for plain MQTT. |
-| `SL_MATTER_MQTT_CLIENT_ID` | `"matter-mqtt-client"` | MQTT client ID. |
-| `SL_MATTER_MQTT_CLIENT_PORT` | `5003` | Local source port. |
-| `SL_MATTER_MQTT_TLS_ENABLED` | `1` | `1` enables TLS. `0` connects without TLS. |
-| `SL_MATTER_MQTT_TLS_HOSTNAME` | `SL_MATTER_MQTT_BROKER_ENDPOINT` | Hostname for TLS SNI / cert check (CN/SAN). Must match the broker cert or TLS fails. |
-| `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` | `""` | PEM of the CA that signed the broker cert. Empty skips server verification. |
-| `SL_MATTER_MQTT_TLS_CLIENT_CERTIFICATE` | `""` | Client certificate PEM for mutual TLS. Used only when the client key is also set. |
-| `SL_MATTER_MQTT_TLS_CLIENT_KEY` | `""` | Client private key PEM for mutual TLS. Used only when the client certificate is also set. |
-| `SL_MATTER_MQTT_CLIENT_USERNAME` | `""` | Broker username. Empty skips a username. |
-| `SL_MATTER_MQTT_CLIENT_PASSWORD` | `""` | Broker password. Empty skips a password. |
-| `SL_MATTER_MQTT_RECONNECT_INTERVAL_MS` | `5000` | Base delay (ms) for exponential backoff when Connect fails while Wi-Fi is up. Delay = `interval * (1 << retryCount)`. |
-| `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF` | `5` | Caps `retryCount` used in `(1 << retryCount)`. Max delay = `interval * (1 << max)` (default up to 32x base). |
+| Symbol | Default (source) | Set to | Description |
+| ------ | ---------------- | ------ | ----------- |
+| `SL_MATTER_MQTT_BROKER_ENDPOINT` | `""` | MQTTS DNS name or IPv4 | DNS name or IPv4 string for connect. Literals use `sl_net_inet_addr`; otherwise DNS resolve. Must be reachable from the board. |
+| `SL_MATTER_MQTT_BROKER_PORT` | `8883` | `8883` for TLS, `1883` for plain MQTT | Broker TCP port. |
+| `SL_MATTER_MQTT_CLIENT_ID` | `"matter-mqtt-client"` | Unique client ID | MQTT client ID. |
+| `SL_MATTER_MQTT_CLIENT_PORT` | `5003` | Local source port | Local source port. |
+| `SL_MATTER_MQTT_TLS_ENABLED` | `1` | `0` to disable TLS | `1` enables TLS. `0` connects without TLS. |
+| `SL_MATTER_MQTT_TLS_HOSTNAME` | `SL_MATTER_MQTT_BROKER_ENDPOINT` | Must match the broker cert | Hostname for TLS SNI / cert check (CN/SAN). Must match the broker cert or TLS fails. |
+| `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` | `""` | PEM of the CA that signed the broker cert | Empty skips server verification. |
+| `SL_MATTER_MQTT_TLS_CLIENT_CERTIFICATE` | `""` | Client certificate PEM, or empty | Used for mutual TLS only when the client key is also set. |
+| `SL_MATTER_MQTT_TLS_CLIENT_KEY` | `""` | Client private key PEM, or empty | Used for mutual TLS only when the client certificate is also set. |
+| `SL_MATTER_MQTT_CLIENT_USERNAME` | `""` | Broker username, or empty | Empty skips a username. |
+| `SL_MATTER_MQTT_CLIENT_PASSWORD` | `""` | Broker password, or empty | Empty skips a password. |
+| `SL_MATTER_MQTT_RECONNECT_INTERVAL_MS` | `5000` | Base backoff interval (ms) | Base delay when Connect fails while Wi-Fi is up. Delay = `interval * (1 << retryCount)`. |
+| `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF` | `5` | Max backoff shift | Caps `retryCount` used in `(1 << retryCount)`. Max delay = `interval * (1 << max)` (default up to 32x base). |
 
-Example filled values from a generated BRD4338A dual-stack project (replace with your LAN):
+Example filled values (replace with your LAN):
 
 ```c
 #define CHIP_DEVICE_CONFIG_ENABLE_IPV4 1
@@ -111,84 +80,71 @@ Example filled values from a generated BRD4338A dual-stack project (replace with
 
 TLS credential macros are PEM string literals with `\n` at the end of each line. Leave `""` to skip a credential.
 
-This build does not register a shell `demo mqtt` subscribe/publish path. After Connect, the bridge:
+## Runtime flow
+
+Service lifecycle is owned by `BaseApplication` (not a thermostat AppTask demo):
+
+1. After commissioning completes, or on `kWiFiConnectivityChange` with `kConnectivity_Established` while provisioned, `BaseApplication::OnPlatformEvent` calls `MatterMqttClient::Init()`.
+2. `MatterMqttClient` Start / Init / Connect chain: Connect runs from `OnInitDone`. On Connect success, the MQTT bridge inits and subscribes to command topics.
+3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the bridge shuts down.
+4. If Connect fails while Wi-Fi is still up (broker down / unreachable), Connect retries with exponential backoff from `SL_MATTER_MQTT_RECONNECT_*`.
+5. Filtered thermostat attribute writes publish MQTT reports. Inbound MQTT command topics inject Matter commands (for example `SetpointRaiseLower`).
+
+Event types come from `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start/stop is registered via `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
+
+| Event (`DeviceEventType`) | Condition / payload | Demo log |
+| -------------------------- | ------------------- | -------- |
+| `kWiFiConnectivityChange` | `Result == kConnectivity_Established` and provisioned | `Matter MQTT: Wi-Fi connected, initializing client` |
+| `kWiFiConnectivityChange` | `Result == kConnectivity_Lost` | `Matter MQTT: Wi-Fi lost, disconnecting client` |
+| `kCommissioningComplete` | Commissioning finished | `Matter MQTT: Commissioning complete, initializing client` |
+
+These prints mark when MQTT Init is kicked. Attribute reports and command injection are handled by `MatterMqttBridge` after Connect succeeds.
+
+After Connect, the bridge:
 
 - Subscribes to `matter/v1/{nodeId}/ep/{endpoint}/cluster/+/cmd/+` per non-root endpoint
 - Publishes attribute reports on filtered changes
 - Dispatches inbound command topics into Matter invoke
 
-## Creating Thermostat Demo in Studio
+Thermostat filters (endpoint `1`, cluster `0x201`):
 
-1. Go to **Home**, select **Matter** projects.
+| Direction | Path ids | Topic shape |
+| --------- | -------- | ----------- |
+| Attribute report | LocalTemperature `0`, OccupiedCoolingSetpoint `0x11`, OccupiedHeatingSetpoint `0x12`, SystemMode `0x1C` | `matter/v1/{nodeId}/ep/1/cluster/201/attr/{attrId}` |
+| Command inject | SetpointRaiseLower `0` | `matter/v1/{nodeId}/ep/1/cluster/201/cmd/0` |
 
-   ![Matter projects home](../images/matter-projects-home.png)
-2. Filter projects with the **Dual** keyword and select the thermostat project.
+`{nodeId}` is uppercase hex without `0x` or leading zeros (fabric NodeId once known). In the logs below, `0x000000000000002A` is topic node `2A`.
 
-   ![Filter Dual Stack Thermostat](../images/dual-stack-thermostat-filter.png)
-3. Select target device **BRD4338A**.
+Attribute report payload:
 
-   ![Select target BRD4338A](../images/select-target-brd4338a.png)
-4. Configure the project as below.
+```json
+{"value":"2500"}
+```
 
-   ![Configure project](../images/configure-project.png)
-5. Once **Finish** is selected, the project is created.
+Command payload (strict JSON, no whitespace; string values only):
 
-   ![Project created](../images/project-created.png)
-6. Sometimes generation fails during project creation. Force generate if generation fails.
+```json
+{"args":{"mode":"2","amount":"1"}}
+```
 
-   ![Force generate](../images/force-generate.png)
-7. Once generation is successful, select **Open in VS Code**.
-8. The project opens in VS Code. Select the build icon beside the project name to build.
-
-   ![Open in VS Code and build](../images/open-vscode-build.png)
-9. Build should complete successfully. You will see logs like below in the VS Code terminal.
-
-   ![Build success logs](../images/build-success-logs.png)
-10. If the device is attached to the workstation, select the flash icon beside the project name in Studio, or use Commander to flash the image.
-
-    ![Flash device](../images/flash-device.png)
-
-## Changes needed for validating the demo
-
-Edit before build. Point defaults at **your** LAN.
-
-### Wi-Fi — `slc/config/sl_matter_wifi_config.h`
-
-| Field | `#define` | Source default | Customer need to set |
-| ----- | --------- | -------------- | -------------------- |
-| IPv4 | `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `0` | `1` when the broker uses IPv4 |
-
-### MQTT — `slc/config/sl_matter_mqtt_config.h`
-
-| Field | `#define` | Source default | Customer need to set |
-| ----- | --------- | -------------- | -------------------- |
-| Broker endpoint | `SL_MATTER_MQTT_BROKER_ENDPOINT` | `""` | MQTTS DNS name or IPv4 |
-| Broker port | `SL_MATTER_MQTT_BROKER_PORT` | `8883` | `8883` for TLS, `1883` for plain MQTT |
-| Client ID | `SL_MATTER_MQTT_CLIENT_ID` | `matter-mqtt-client` | Unique client ID |
-| Client port | `SL_MATTER_MQTT_CLIENT_PORT` | `5003` | Local source port |
-| TLS | `SL_MATTER_MQTT_TLS_ENABLED` | `1` | `0` to disable TLS |
-| TLS hostname | `SL_MATTER_MQTT_TLS_HOSTNAME` | `SL_MATTER_MQTT_BROKER_ENDPOINT` | Must match the broker cert |
-| User / pass | `SL_MATTER_MQTT_CLIENT_USERNAME` / `SL_MATTER_MQTT_CLIENT_PASSWORD` | `""` / `""` | Broker auth; leave empty if unused |
-| CA | `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` | `""` | PEM of the CA that signed the broker cert |
-| Client cert/key | `SL_MATTER_MQTT_TLS_CLIENT_CERTIFICATE` / `SL_MATTER_MQTT_TLS_CLIENT_KEY` | `""` / `""` | PEM pair for mutual TLS; leave empty if unused |
-| Reconnect base | `SL_MATTER_MQTT_RECONNECT_INTERVAL_MS` | `5000` | Base backoff interval (ms) |
-| Reconnect cap | `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF` | `5` | Max backoff shift |
-
-## Software and Hardware Requirements
-
-- SiWx917 kit
-- Wi-Fi AP
-- Mosquitto (or other MQTT broker)
-- `chip-tool` or other commissioning tool
-- Serial terminal attached to the device console (Matter shell)
-
-Steps to install Mosquitto on a Linux machine.
-
-> **Note:** The broker must be on the **same LAN** as the board.
+`mode` / `amount` map to Thermostat `SetpointRaiseLower` (`mode` enum decimal, `amount` int8). Empty args use `{}`.
 
 ## How to Test
 
-### Matter commissioning and basic thermostat commands
+Open a serial terminal to the device console before you commission. Matter shell is enabled for this dual-stack thermostat build (`matter_shell` / `ENABLE_CHIP_SHELL`).
+
+From `MatterShell.cpp`:
+
+- `chip::startShellTask()` creates a dedicated FreeRTOS/`osThread` task named `shell` (below-normal priority) that runs `chip::Shell::Engine::Root().RunMainLoop()`.
+- Shell I/O is over UART. Device logs are typically on JLink RTT, so keep both open while testing.
+- Built-in Silabs registrations from `MatterShell.cpp`:
+  - `memory heap` — prints used / total heap and high watermark (`sl_memory_get_*`)
+  - `silabs …` — dispatches to Silicon Labs CLI when `SL_CATALOG_CLI_PRESENT`
+  - `watchdog starve` — only when watchdog test builds are enabled
+
+MQTT starts on its own after connect. This build does not register a `demo mqtt` shell command.
+
+### 1. Commission and check the thermostat
 
 After flashing the image on the BRD4338A board, run the following from `chip-tool`:
 
@@ -206,33 +162,7 @@ chip-tool thermostat read occupied-cooling-setpoint 1 1
 # Expect "2500" value as output in chip-tool log
 ```
 
-### Matter shell (UART) behaviour
-
-Open a serial terminal to the device console. Matter shell is enabled for this dual-stack thermostat build (`matter_shell` / `ENABLE_CHIP_SHELL`).
-
-From `MatterShell.cpp`:
-
-- `chip::startShellTask()` creates a dedicated FreeRTOS/`osThread` task named `shell` (below-normal priority) that runs `chip::Shell::Engine::Root().RunMainLoop()`.
-- Shell I/O is over UART. Device logs are typically on JLink RTT, so keep both open while testing.
-- Built-in Silabs registrations from `MatterShell.cpp`:
-  - `memory heap` — prints used / total heap and high watermark (`sl_memory_get_*`)
-  - `silabs …` — dispatches to Silicon Labs CLI when `SL_CATALOG_CLI_PRESENT`
-  - `watchdog starve` — only when watchdog test builds are enabled
-- This build does not register `demo mqtt` shell commands. MQTT is automatic after connect.
-
-Useful shell help:
-
-```text
-help
-memory
-memory heap
-```
-
-| Shell command | Behaviour |
-| ------------- | --------- |
-| `memory heap` | Immediate heap usage print on the shell streamer |
-
-### MQTT bridge
+### 2. Confirm the bridge connects
 
 After commissioning and Wi-Fi is up, wait for connectivity-driven start. Expect logs similar to:
 
@@ -251,80 +181,45 @@ Next MQTT broker reconnect in 5000 ms
 
 Backoff grows until `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF`.
 
-On Connect success the bridge subscribes to command topics and starts publishing filtered attribute reports. Thermostat filters (endpoint `1`, cluster `0x201`):
+On Connect success the bridge inits, records the NodeId, and subscribes to command topics. Expect logs similar to:
 
-| Direction | Path ids | Topic shape |
-| --------- | -------- | ----------- |
-| Attribute report | LocalTemperature `0`, OccupiedCoolingSetpoint `0x11`, OccupiedHeatingSetpoint `0x12`, SystemMode `0x1C` | `matter/v1/{nodeId}/ep/1/cluster/201/attr/{attrId}` |
-| Command inject | SetpointRaiseLower `0` | `matter/v1/{nodeId}/ep/1/cluster/201/cmd/0` |
-
-`{nodeId}` is uppercase hex without `0x` or leading zeros (fabric NodeId once known).
-
-Attribute report payload:
-
-```json
-{"value":"2500"}
+```text
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] Init (mqtt connected=1)
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] MQTT device id ready: 0x000000000000002A
+[0000:00:10.309][info][SVR] [MQTT-BRIDGE] subscribed command subscription nodeId=0x000000000000002A ep=1 topic=matter/v1/2A/ep/1/cluster/+/cmd/+
 ```
 
-Command payload (strict JSON, no whitespace; string values only):
+Use that NodeId (`2A` here) in the topics below.
 
-```json
-{"args":{"mode":"1","amount":"10"}}
-```
+### 3. Watch an attribute report
 
-`mode` / `amount` map to Thermostat `SetpointRaiseLower` (`mode` enum decimal, `amount` int8). Empty args use `{}`.
-
-#### Steps
-
-1. Note the device NodeId after commissioning (chip-tool / fabric table / bridge subscribe log).
-2. On the host, subscribe to attribute reports, for example:
+On the host, subscribe to attribute reports:
 
 ```bash
-mosquitto_sub -h <IP-or-hostname> -p 8883 --cafile ca.crt \
+mosquitto_sub -h <IP-or-hostname> -p <port> --cafile /path/to/ca.crt \
   -t 'matter/v1/+/ep/+/cluster/+/attr/+' -v
 ```
 
-3. Change a filtered attribute with chip-tool (example cooling setpoint):
+Change a filtered attribute with chip-tool (cooling setpoint):
 
 ```bash
 chip-tool thermostat write occupied-cooling-setpoint 2500 1 1
 ```
 
-4. Expect a broker message on a topic like `matter/v1/<NODE>/ep/1/cluster/201/attr/11` with payload `{"value":"2500"}`.
-5. Inject a thermostat command from the host:
+Expect a broker message on `matter/v1/2A/ep/1/cluster/201/attr/11` with payload `{"value":"2500"}`.
+
+### 4. Inject a thermostat command
+
+Publish `SetpointRaiseLower` from the host:
 
 ```bash
-mosquitto_pub -h <IP-or-hostname> -p 8883 --cafile ca.crt \
-  -t 'matter/v1/<NODE>/ep/1/cluster/201/cmd/0' \
-  -m '{"args":{"mode":"1","amount":"10"}}'
+mosquitto_pub -h <hostname of mqtt broker> -p <port> --cafile /path/to/ca.crt -i external_publisher -q 0 \
+  -t "matter/v1/2A/ep/1/cluster/201/cmd/0" \
+  -m '{"args":{"mode":"2","amount":"1"}}'
 ```
 
-6. Confirm the device applies the command (setpoint change / device log) and that a follow-up attribute report may appear if the filtered attribute changes.
+Confirm the device applies the command. A follow-up attribute report is logged on the device, for example:
 
-Optional: use `memory heap` on the UART shell before/after MQTT traffic to observe heap usage.
-
-### Pass criteria
-
-Same flash image:
-
-- Matter commission and thermostat R/W work
-- MQTT connects after commission / Wi-Fi up; filtered attribute writes appear on MQTT report topics; inbound command topics inject thermostat commands
-- Broker-down Connect failures retry with configured backoff while Wi-Fi stays up; Wi-Fi loss disconnects MQTT
-- UART Matter shell remains responsive (`memory heap`) while the bridge runs
-
-Evaluation demo only.
-
-## CHANGELOG
-
-Changes reflected in this guide:
-
-| Commit / area                    | Change                                                                                                                                                          |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MQTT bridge + `MatterMqttClient` | Replaced AppTask `mqtt_example` / shell `demo mqtt` with BaseApplication-driven MQTT client + Matter MQTT bridge (attribute reports / command inject).          |
-| MQTT reconnect                   | `SL_MATTER_MQTT_RECONNECT_INTERVAL_MS` / `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF` exponential backoff while Wi-Fi is up.                                          |
-| Wi-Fi IPv4                       | Dual-stack generated project enables `CHIP_DEVICE_CONFIG_ENABLE_IPV4`.                                                                                          |
-| Matter shell                     | Documented `MatterShell.cpp` task / `memory heap` / UART behaviour. This build does not register `demo mqtt`.                                                   |
-| `997c85ff362` (#1165)            | Earlier Matter service demos moved from `BaseApplication` to thermostat `AppTask` (superseded by bridge lifecycle above).                                       |
-| `5326af6972d` (#1221)            | MQTT Start/Init/Connect and disconnect-on-Wi-Fi-loss behaviour (now in `MatterMqttClient` / `BaseApplication`).                                                 |
-| `8b4fdab490` (#1239)             | MQTT DNS: endpoint + TLS hostname model.                                                                                                                        |
-| `9ecd72f5` (#1070)               | SiWx917 Matter platform switches FreeRTOS heap from Heap4 to Heap3 (`freertos_heap_3`).                                                                         |
+```text
+[0000:01:04.314][info][SVR] [MQTT-BRIDGE] attribute publish #1 topic=matter/v1/2A/ep/1/cluster/201/attr/0 payload={"value":"2400"}
+```

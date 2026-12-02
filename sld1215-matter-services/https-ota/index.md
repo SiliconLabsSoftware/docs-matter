@@ -8,63 +8,47 @@ Build a SiWx917 BRD4338A Wi-Fi Thermostat app to evaluate vendor HTTPS OTA:
 - **Dual stack** — Matter on host LwIP; HTTPS OTA on NWP
 - **HTTPS OTA** — vendor OTA over HTTPS (`https-ota` shell) alongside Matter BDX
 
-The same dual-stack project also includes the [MQTTS bridge](../mqtts-bridge/index.md). This guide covers HTTPS OTA.
-
 **Project name:** `matter_wifi_soc_thermostat_dual_stack_freertos`
 
 TLS 1.3 is supported for the HTTPS client. This demo uses FreeRTOS Heap3 for memory management.
 
-## Runtime flow (BaseApplication + Matter shell)
+The same image also needs the [MQTTS bridge](../mqtts-bridge/index.md) configured before a successful build. This guide covers HTTPS OTA.
 
-HTTPS OTA lifecycle:
+## Software and Hardware Requirements
 
-1. HTTPS OTA client Start / Init runs from `VendorOTARequestor` on connectivity.
-2. One-shot / periodic OTA is driven by the Matter shell `https-ota` commands (queued onto the app / system layer; shell does not block on download).
+- SiWx917 kit
+- Wi-Fi AP
+- Local HTTPS server that supports Range requests, on the same LAN as the board
+- `chip-tool` or other commissioning tool
+- Serial terminal attached to the device console (Matter shell)
 
-IPv4 for the dual-stack build is controlled by `CHIP_DEVICE_CONFIG_ENABLE_IPV4` in `sl_matter_wifi_config.h` (set to `1` in the generated BRD4338A dual-stack project under `out/`).
+## Create and configure
 
-## Adding Wi-Fi and Matter Extension in Studio
-
-1. Open Simplicity Studio V6 and install SISDK 2026.6 (do not install Matter and Wi-Fi SDK yet).
-2. Once installed, open **SDKs** in settings and select **Add Extension**.
-
-   ![Add Extension settings](../images/add-extension-settings.png)
-3. Add the Matter and Wi-Fi extensions:
-
-   ![Add Matter extension](../images/add-matter-extension.png)
-   ![Add Wi-Fi extension](../images/add-wifi-extension.png)
-   ![Browse extensions](../images/extensions-browse.png)
-4. Once both extensions are added, the SDK should look like this:
-
-   ![SDK with Matter and Wi-Fi extensions](../images/sdk-with-extensions.png)
-5. Customize the demo in the Matter source. Open the Matter source as shown below:
-
-   ![Matter source path](../images/matter-source-path.png)
-6. Apply the changes below in:
-
-- `slc/config/sl_matter_wifi_config.h` (IPv4 enable)
-- `slc/config/sl_matter_https_ota_config.h` (periodic timeout, default URL, TLS hostname, TLS CA, optional HTTP basic-auth)
+1. Create the Studio project as described in [Creating Thermostat Demo in Studio](../index.md#creating-thermostat-demo-in-studio).
+2. Edit the headers below **before** you build and flash. Point them at your LAN OTA server.
+3. Configure the [MQTTS bridge](../mqtts-bridge/index.md) as well. A successful build needs both services configured.
+4. [Build and flash](../index.md#build-and-flash), then continue at [How to Test](#how-to-test).
 
 ### Wi-Fi / IPv4 (`slc/config/sl_matter_wifi_config.h`)
 
-| Symbol | Default (source) | Generated dual-stack example | Description |
-| ------ | ---------------- | ---------------------------- | ----------- |
-| `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `0` | `1` | Enable IPv4 on the TCP/IP stack. Dual-stack HTTPS OTA demos that use IPv4 OTA URLs need this set to `1`. |
+| Symbol | Default (source) | Set to | Description |
+| ------ | ---------------- | ------ | ----------- |
+| `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `0` | `1` when the OTA URL uses IPv4 | Enable IPv4 on the TCP/IP stack. The generated BRD4338A dual-stack project under `out/` sets this to `1`. |
 
 ### HTTPS OTA (`slc/config/sl_matter_https_ota_config.h`)
 
 Update these defines to match your HTTPS OTA server. Dual-stack thermostat includes `matter_https_ota`. Host in the URL may be DNS or IPv4 (no IPv6): `https://host[:port]/path`.
 
-| Symbol | Default (source) | Description |
-| ------ | ---------------- | ----------- |
-| `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` | same as `OTA_PERIODIC_TIMEOUT` (`86400`) | Periodic HTTPS OTA check interval (seconds). |
-| `SL_MATTER_HTTPS_OTA_DEFAULT_URL` | `""` | Compile-time default periodic URL. Leave `""` to skip periodic checks until shell `https-ota default`. |
-| `SL_MATTER_HTTP_TLS_HOSTNAME` | `""` | Hostname for TLS SNI / Host header. Should match server cert CN/SAN. Leave `""` to use the host from the OTA URL. |
-| `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` | `""` | PEM CA used by the HTTPS OTA downloader. Leave `""` to use the CA already at the default NWP certificate index. |
-| `SL_MATTER_HTTP_CLIENT_USERNAME` | `""` | Optional HTTP basic-auth username (source template). Leave empty if unused. |
-| `SL_MATTER_HTTP_CLIENT_PASSWORD` | `""` | Optional HTTP basic-auth password (source template). Leave empty if unused. |
+| Symbol | Default (source) | Set to | Description |
+| ------ | ---------------- | ------ | ----------- |
+| `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` | same as `OTA_PERIODIC_TIMEOUT` (`86400`) | Periodic check interval (seconds) | Periodic HTTPS OTA check interval. |
+| `SL_MATTER_HTTPS_OTA_DEFAULT_URL` | `""` | `https://host[:port]/path`, or leave empty and set it later with the shell | Compile-time default periodic URL. Leave `""` to skip periodic checks until shell `https-ota default`. |
+| `SL_MATTER_HTTP_TLS_HOSTNAME` | `""` | Must match the server cert; empty uses the URL host | Hostname for TLS SNI / Host header. Should match server cert CN/SAN. |
+| `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` | `""` | PEM CA, or leave empty for the default NWP index | PEM CA used by the HTTPS OTA downloader. |
+| `SL_MATTER_HTTP_CLIENT_USERNAME` | `""` | Basic-auth username, or empty | Optional HTTP basic-auth username. Leave empty if unused. |
+| `SL_MATTER_HTTP_CLIENT_PASSWORD` | `""` | Basic-auth password, or empty | Optional HTTP basic-auth password. Leave empty if unused. |
 
-Example filled values from a generated BRD4338A dual-stack project (replace with your LAN):
+Example filled values (replace with your LAN):
 
 ```c
 #define SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT OTA_PERIODIC_TIMEOUT
@@ -78,72 +62,51 @@ Example filled values from a generated BRD4338A dual-stack project (replace with
 
 HTTPS in this project is vendor OTA via `VendorOTARequestor` / `HttpsDownloader`. This build does not include a separate HTTPS PUT/GET/POST demo or a `certs/cacert.h` path.
 
-## Creating Thermostat Demo in Studio
+## Runtime flow
 
-1. Go to **Home**, select **Matter** projects.
+1. HTTPS OTA client Start / Init runs from `VendorOTARequestor` on connectivity.
+2. One-shot / periodic OTA is driven by the Matter shell `https-ota` commands. The shell queues the work onto the app / system layer and does not block on the download.
 
-   ![Matter projects home](../images/matter-projects-home.png)
-2. Filter projects with the **Dual** keyword and select the thermostat project.
+`https-ota url` replies once the work is queued. Download progress and RESULT lines appear in the device log.
 
-   ![Filter Dual Stack Thermostat](../images/dual-stack-thermostat-filter.png)
-3. Select target device **BRD4338A**.
+| Shell command | Behaviour |
+| ------------- | --------- |
+| `https-ota url <url>` | Queues one-shot vendor HTTPS OTA onto the app / system layer. Does not write NVM. |
+| `https-ota abort` | Cancels in-progress HTTPS OTA. |
+| `https-ota default <url>` | Sets the periodic check URL (RAM only, lost on reboot). |
+| `https-ota status` | Prints state / offset / downloaded / percent / last result. |
 
-   ![Select target BRD4338A](../images/select-target-brd4338a.png)
-4. Configure the project as below.
-
-   ![Configure project](../images/configure-project.png)
-5. Once **Finish** is selected, the project is created.
-
-   ![Project created](../images/project-created.png)
-6. Sometimes generation fails during project creation. Force generate if generation fails.
-
-   ![Force generate](../images/force-generate.png)
-7. Once generation is successful, select **Open in VS Code**.
-8. The project opens in VS Code. Select the build icon beside the project name to build.
-
-   ![Open in VS Code and build](../images/open-vscode-build.png)
-9. Build should complete successfully. You will see logs like below in the VS Code terminal.
-
-   ![Build success logs](../images/build-success-logs.png)
-10. If the device is attached to the workstation, select the flash icon beside the project name in Studio, or use Commander to flash the image.
-
-    ![Flash device](../images/flash-device.png)
-
-## Changes needed for validating the demo
-
-Edit before build. Point defaults at **your** LAN.
-
-### Wi-Fi — `slc/config/sl_matter_wifi_config.h`
-
-| Field | `#define` | Source default | Customer need to set |
-| ----- | --------- | -------------- | -------------------- |
-| IPv4 | `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `0` | `1` when the OTA URL uses IPv4 |
-
-### HTTPS OTA — `slc/config/sl_matter_https_ota_config.h`
-
-| Field | `#define` | Source default | Customer need to set |
-| ----- | --------- | -------------- | -------------------- |
-| Periodic timeout | `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` | `86400` (same as Matter OTA) | Periodic check interval (seconds) |
-| OTA default URL | `SL_MATTER_HTTPS_OTA_DEFAULT_URL` | `""` | `https://host[:port]/path` (DNS or IPv4); or set later via shell |
-| TLS hostname | `SL_MATTER_HTTP_TLS_HOSTNAME` | `""` | Must match server cert; empty uses URL host |
-| TLS CA | `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` | `""` | PEM CA, or leave empty for default NWP index |
-| HTTP user / pass | `SL_MATTER_HTTP_CLIENT_USERNAME` / `SL_MATTER_HTTP_CLIENT_PASSWORD` | `""` / `""` | Basic auth if the OTA server requires it |
-
-## Software and Hardware Requirements
-
-- SiWx917 kit
-- Wi-Fi AP
-- Local HTTPS server that supports Range requests
-- `chip-tool` or other commissioning tool
-- Serial terminal attached to the device console (Matter shell)
-
-Steps to set up a local HTTPS server on a Linux machine.
-
-> **Note:** The HTTPS server must be on the **same LAN** as the board.
+```text
+Usage: https-ota <url|abort|default|status>
+  url <url>       Start one-shot HTTPS OTA (no NVM write)
+  abort           Cancel in-progress HTTPS OTA
+  default <url>   Set periodic check URL (RAM only, lost on reboot)
+  status          Show state / progress / last result
+```
 
 ## How to Test
 
-### Matter commissioning and basic thermostat commands
+Open a serial terminal to the device console before you commission. Matter shell is enabled for this dual-stack thermostat build (`matter_shell` / `ENABLE_CHIP_SHELL`).
+
+From `MatterShell.cpp`:
+
+- `chip::startShellTask()` creates a dedicated FreeRTOS/`osThread` task named `shell` (below-normal priority) that runs `chip::Shell::Engine::Root().RunMainLoop()`.
+- Shell I/O is over UART. Device logs are typically on JLink RTT, so keep both open while testing.
+- Built-in Silabs registrations from `MatterShell.cpp`:
+  - `memory heap` — prints used / total heap and high watermark (`sl_memory_get_*`)
+  - `silabs …` — dispatches to Silicon Labs CLI when `SL_CATALOG_CLI_PRESENT`
+  - `watchdog starve` — only when watchdog test builds are enabled
+- `https-ota` is registered from `BaseApplication` init when `SL_MATTER_ENABLE_HTTPS_OTA` is set. HTTPS is OTA-only via that command.
+
+### 1. Prepare the image and server
+
+1. Generate a multi-image OTA file with a software version greater than the flashed software version.
+2. Place the OTA file on the server.
+3. Start an HTTPS server that supports Range requests.
+4. Note the URL, including host, port, and path: `https://<url>:<port>/<path-to-ota-file>.ota`.
+5. Ensure `SL_MATTER_HTTP_TLS_HOSTNAME` / `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` match the server certificate, or leave the CA empty to use the default NWP index.
+
+### 2. Commission and check the thermostat
 
 After flashing the image on the BRD4338A board, run the following from `chip-tool`:
 
@@ -163,91 +126,59 @@ chip-tool thermostat read occupied-cooling-setpoint 1 1
 
 Commissioning brings Wi-Fi up. HTTPS OTA starts from `VendorOTARequestor` once connectivity is established.
 
-### Matter shell (UART) behaviour
+### 3. Confirm the HTTPS client is ready
 
-Open a serial terminal to the device console. Matter shell is enabled for this dual-stack thermostat build (`matter_shell` / `ENABLE_CHIP_SHELL`).
-
-From `MatterShell.cpp`:
-
-- `chip::startShellTask()` creates a dedicated FreeRTOS/`osThread` task named `shell` (below-normal priority) that runs `chip::Shell::Engine::Root().RunMainLoop()`.
-- Shell I/O is over UART. Device logs are typically on JLink RTT, so keep both open while testing.
-- Built-in Silabs registrations from `MatterShell.cpp`:
-  - `memory heap` — prints used / total heap and high watermark (`sl_memory_get_*`)
-  - `silabs …` — dispatches to Silicon Labs CLI when `SL_CATALOG_CLI_PRESENT`
-  - `watchdog starve` — only when watchdog test builds are enabled
-- Additional commands are registered from `BaseApplication` init when shell is enabled, including `https-ota` when `SL_MATTER_ENABLE_HTTPS_OTA` is set.
-- HTTPS is OTA-only via `https-ota`. This build does not register a `demo http` shell command.
-
-Useful shell help:
+Wait for client init before starting a download. Expect logs similar to:
 
 ```text
-help
-memory
-memory heap
-https-ota
+[0000:00:12.801][info][DL] [HTTPS] TLS CA loaded at index: 0
+[0000:00:12.801][info][DL] [HTTPS] client init success
 ```
 
-Expected `https-ota` help text:
+### 4. Start a one-shot download
+
+From the Matter shell:
 
 ```text
-Usage: https-ota <url|abort|default|status>
-  url <url>       Start one-shot HTTPS OTA (no NVM write)
-  abort           Cancel in-progress HTTPS OTA
-  default <url>   Set periodic check URL (RAM only, lost on reboot)
-  status          Show state / progress / last result
+matterCli> https-ota url <url>
 ```
 
-| Shell command | Behaviour |
-| ------------- | --------- |
-| `memory heap` | Immediate heap usage print on the shell streamer |
-| `https-ota url <url>` | Queues one-shot vendor HTTPS OTA onto the app / system layer |
-| `https-ota abort` | Cancels in-progress HTTPS OTA |
-| `https-ota default <url>` | Sets periodic check URL (RAM only) |
-| `https-ota status` | Prints state / offset / downloaded / percent / last result |
+For example: `https-ota url https://<url>:<port>/<path-to-ota-file>.ota`
 
-`https-ota url` replies once the work is queued; download progress and RESULT lines appear in the device log, not as a blocking shell completion.
+The shell accepts the command once the work is queued. Use `https-ota status` to inspect state, progress, and the last result.
 
-### HTTPS OTA
-
-#### Pre-conditions
-
-1. Generate a multi image ota file with SW version greater than the flashed SW version.
-2. Place the ota file in the server path.
-3. Start HTTPS server that supports Range requests.
-4. Get the url to the file including hostname, port and path. For example: `https://192.168.50.145:8443/image.ota`. Use your hostname, port and path instead of the example.
-5. Ensure `SL_MATTER_HTTP_TLS_HOSTNAME` / `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` match the server certificate setup (or leave CA empty to use the default NWP index).
-
-#### Steps
-
-1. After WiFi is up, wait for HTTPS OTA client init (VendorOTARequestor Start/Init on connectivity) before starting a download.
-2. From Matter Shell, send a command of the format `https-ota url <url>`. For example: `https-ota url https://192.168.50.145:8443/image.ota`
-3. Verify the Matter Shell accepts the command (queue path). Use `https-ota status` to inspect state / progress / last result.
-4. Verify the device log is as below for a successful ota download start:
+Verify the device log for a successful download start:
 
 ```text
-[0000:04:47.321][info][SWU] [HTTPS-OTA] using passed url=https://192.168.50.145:8443/image.ota
-[0000:04:47.322][info][SWU] Stopping the Periodic Query timer
-[0000:04:47.328][info][SWU] HandlePrepareDownload: started
-[0000:04:49.730][info][DL] HTTPS GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
-[0000:04:49.732][info][SWU] [HTTPS-OTA] header accepted: vendor=65521 product=32782 version=2
-[0000:04:49.733][error][SWU] Processed header successfully
-[0000:04:49.733][info][SWU] Selected processor with tag: 1
-[0000:04:49.734][info][SWU] Process WiFi Block
-[0000:04:52.103][info][DL] HTTPS GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
-[0000:04:52.104][info][SWU] Process WiFi Block
-.
-.
-.
-
+[0000:02:39.027][info][SWU] [HTTPS-OTA] using passed url=https://<url>:<port>/<path-to-ota-file>.ota
+[0000:02:39.028][info][SWU] Stopping the Periodic Query timer
+[0000:02:39.032][info][SWU] HandlePrepareDownload: started
+[0000:02:41.350][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
+[0000:02:41.351][info][SWU] [HTTPS-OTA] header accepted: vendor=65521 product=32782 version=2
+[0000:02:41.351][error][SWU] Processed header successfully
+[0000:02:41.352][info][SWU] Selected processor with tag: 1
+[0000:02:41.352][info][SWU] Process WiFi Block
+[0000:02:43.721][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
+[0000:02:43.722][info][SWU] Process WiFi Block
+[0000:02:46.018][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
+[0000:02:46.019][info][SWU] Process WiFi Block
+[0000:02:48.415][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
+[0000:02:48.416][info][SWU] Process WiFi Block
+[0000:02:50.713][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
+[0000:02:50.713][info][SWU] Process WiFi Block
+[0000:02:53.073][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=1024 end_of_data=1
+[0000:02:53.074][info][SWU] Process WiFi Block
 ```
 
-5. Once the download finishes, verify the device log is as below:
+### 5. Confirm apply and the new version
+
+When the download finishes, verify:
 
 ```text
 .
 .
 .
-[0000:37:43.764][info][DL] HTTPS GET response: status=0x0 http_code=206 data_len=567 end_of_data=1
+[0000:37:43.764][info][DL] [HTTPS] GET response: status=0x0 http_code=206 data_len=567 end_of_data=1
 [0000:37:43.775][info][SWU] [HTTPS-OTA] RESULT: PASS
 [0000:37:43.775][info][SWU] Process WiFi Block
 [0000:37:44.072][error][SWU] HandleFinalize begin
@@ -258,7 +189,7 @@ Usage: https-ota <url|abort|default|status>
 [0000:37:44.079][info][SWU] HandleApply: Finished and Soft Reset initiated
 ```
 
-6. Reset the board and verify the device log captures updated SW version.
+After the soft reset, verify the updated software version:
 
 ```text
 [0000:00:01.765][info][DL] STARTUP EVENT
@@ -269,9 +200,23 @@ Usage: https-ota <url|abort|default|status>
 .
 ```
 
-7. The default url for periodic checks can be updated with `https-ota default <url>`. For example, `https-ota default https://otaserver.com:8443/image.ota`.
-8. OTA download in progress can be aborted with `https-ota abort`.
-9. If the periodic retry timer triggers the ota download, verify the device log at the download start will be as below and the remaining steps stay the same.
+### 6. Periodic URL and abort
+
+Update the periodic check URL in RAM:
+
+```text
+matterCli> https-ota default <url>
+```
+
+For example: `https-ota default https://otaserver.com:8443/image.ota`
+
+Cancel a download that is still in progress:
+
+```text
+matterCli> https-ota abort
+```
+
+When the periodic timer starts a download, the log uses the periodic URL. The rest of the download matches the one-shot path:
 
 ```text
 [0000:01:31.356][info][SWU] [HTTPS-OTA] using periodic url=https://otaserver.com:8443/image.ota
@@ -283,7 +228,9 @@ Usage: https-ota <url|abort|default|status>
 [0000:01:33.735][info][SWU] Process WiFi Block
 ```
 
-10. When a Matter OTA download is already in progress when a HTTPS OTA download is requested, verify the HTTPS OTA request fails with the device log as below:
+### 7. Coexistence with Matter OTA
+
+When a Matter OTA download is already in progress, an HTTPS OTA request fails:
 
 ```text
 [0000:00:53.299][info][SWU] [HTTPS-OTA] using passed url=https://192.168.50.145:8443/image.ota
@@ -291,32 +238,10 @@ Usage: https-ota <url|abort|default|status>
 [0000:00:53.301][error][SWU] [HTTPS-OTA] StartUpdate failed: db
 ```
 
-11. When a HTTPS OTA download is already in progress when a Matter OTA announcement arrives, verify that announcement is ignored `[HTTPS-OTA] active: ignoring AnnounceOTAProvider` with the device log as below:
+When an HTTPS OTA download is already in progress, a Matter `AnnounceOTAProvider` is ignored:
 
 ```text
 [0000:11:13.591][info][EM] >>> [E:9390r S:50623 M:197495668] (S) Msg RX from 1:000000000001B669 [373B] to 0000000000000002 --- Type 0001:08 (IM:InvokeCommandRequest) (B:71)
 [0000:11:13.595][info][SWU] [HTTPS-OTA] active: ignoring AnnounceOTAProvider
 [0000:11:13.605][info][EM] <<< [E:9390r S:50623 M:178968964 (Ack:197495668)] (S) Msg TX from 0000000000000002 to 1:000000000001B669 [373B] [UDP:[fe80::e65f:1ff:fede:c5de%wl0]:36405] --- Type 0001:09 (IM:InvokeCommandResponse) (B:67)
 ```
-
-### Pass criteria
-
-Same flash image:
-
-- Matter commission and thermostat R/W work
-- `https-ota url <url>` downloads a newer multi-image OTA over HTTPS (Range / HTTP 206) and applies after reset
-- UART Matter shell remains responsive (`memory heap`, `https-ota status`) while the download runs
-
-Evaluation demo only.
-
-## CHANGELOG
-
-Changes reflected in this guide:
-
-| Commit / area        | Change                                                                                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTTPS OTA config     | `sl_matter_https_ota_config.h` adds `SL_MATTER_HTTP_TLS_HOSTNAME`, `SL_MATTER_HTTP_TLS_CA_CERTIFICATE`, and optional HTTP basic-auth; removed standalone HTTPS PUT/GET/POST demo / `cacert.h` path for this project. |
-| Wi-Fi IPv4           | Dual-stack generated project enables `CHIP_DEVICE_CONFIG_ENABLE_IPV4`.                                                                                                                                               |
-| Matter shell         | Documented `MatterShell.cpp` task / `memory heap` / UART behaviour; `https-ota` remains the OTA trigger (no `demo http`).                                                                                            |
-| `9ecd72f5` (#1070)   | SiWx917 Matter platform switches FreeRTOS heap from Heap4 to Heap3 (`freertos_heap_3`).                                                                                                                              |
-| `39f97878` (#1190)   | HTTPS vendor OTA (`matter_https_ota`) on dual-stack thermostat: shell `https-ota`, periodic URL config, coexistence with Matter BDX.                                                                                 |
