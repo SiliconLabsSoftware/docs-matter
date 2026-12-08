@@ -55,3 +55,5 @@ Want to get a Matter application up and running quickly? Here's a high-level ove
 **For background information on the Matter standard**, see the [Connectivity Standard Alliance page](https://csa-iot.org/all-solutions/matter/).
 
 **For AI-assisted Matter development workflows**, see the [Simplicity AI SDK Quick Reference](https://docs.silabs.com/simplicity-ai-sdk/latest/simplicity-ai-sdk-user-guide/quick-reference) for available Matter skills and example usage.
+
+**To work with simulated Matter devices in Renode**, see [Run Matter in Renode](https://github.com/SiliconLabsSoftware/matter_extension/blob/v2.10.0/renode_integration/README.md) in the Silicon Labs Matter Extension repository.
