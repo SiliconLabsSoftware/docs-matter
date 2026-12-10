@@ -59,6 +59,8 @@ Additionally, Matter Support for peripherals (such as LEDs or Buttons) can be re
 
 This will make debugging issues significantly more difficult so these components should only be removed at the end of development/testing when trying to optimize for power savings.
 
+On Matter over Thread LIT ICDs, you can go further than EM2 by installing **Ultra Low Power Mode** (`matter_em4`). EM4 is not available for Matter over Wi-Fi. See [EM4 Low Power Mode for Matter over Thread](/matter/{build-docspace-version}/matter-overview-guides/matter-em4).
+
 ## ICD Configurations
 
 The ICD feature-set offers two types of configurations: cluster configurations and subscription configurations.
