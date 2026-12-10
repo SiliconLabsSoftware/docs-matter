@@ -20,6 +20,8 @@ Keep the `zephyr` directory name because the application's sysbuild configuratio
 
 ## Build and Flash
 
+### EFR32xG26 (Thread)
+
 Build the application for the EFR32xG26 Radio Board BRD4118A:
 
 ```sh
@@ -35,15 +37,46 @@ Connect the board, and then flash the images:
 west flash -d build/all-devices-app
 ```
 
+### SiWx917 (Wi-Fi)
+
+Build the application for the SiWx917 Radio Board BRD4338A. Do not pass `--sysbuild` as SiWx917 uses the WiseConnect security bootloader and an `.rps` application image instead of MCUboot.
+
+```sh
+west build -p always -b siwx917_rb4338a \
+	applications/all-devices-app/zephyr -d build/all-devices-app
+```
+
+Flash the NWP firmware before the first application flash if you have not already done so. See [Flash the SiWx917 NWP firmware](02-setup-zephyr.md#flash-the-siwx917-nwp-firmware).
+
+Connect the board, and then flash the application:
+
+```sh
+west flash -d build/all-devices-app
+```
+
+Or flash the RPS image with Simplicity Commander:
+
+```sh
+commander flash build/all-devices-app/zephyr/zephyr.rps
+```
+
+If you enable `CONFIG_SIWX91X_SIGN_KEY` or `CONFIG_SIWX91X_MIC_KEY`, flash `zephyr.signed.rps` instead.
+
 ## Select Device Types
 
-Open the application's text-based configuration interface from its image build directory:
+Open the application's text-based configuration interface from its image build directory. For an EFR32 build:
 
 ```sh
 west build -d build/all-devices-app/zephyr -t menuconfig
 ```
 
-Under **Matter device types**, select the required device types, save your selections, and exit. Rebuild without `-p always` to preserve these settings:
+For a SiWx917 build:
+
+```sh
+west build -d build/all-devices-app -t menuconfig
+```
+
+Under **Matter device types**, select the required device types, save your selections, and exit. Rebuild without `-p always` to preserve these settings. For example:
 
 ```sh
 west build -d build/all-devices-app
