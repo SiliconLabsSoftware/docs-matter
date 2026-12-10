@@ -2,25 +2,24 @@
 
 ## Prerequisite
 
-Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_thermostat_dual_stack_freertos`) before you change these settings. Follow [Matter Services](../index.md).
+Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_thermostat_dual_stack_freertos`) before changing these settings. Follow [Matter Services](../index.md).
 
 ## Description
 
-Configure vendor HTTPS OTA:
+This topic describes how to configure and test vendor HTTPS OTA over HTTPS alongside Matter BDX. Use the `https-ota` Matter shell commands to start and manage HTTPS OTA.
 
-- **HTTPS OTA** — vendor OTA over HTTPS (`https-ota` shell) alongside Matter BDX
 
-TLS 1.3 is supported for the HTTPS client. This configuration uses FreeRTOS Heap3. Configure the [MQTTS bridge](../mqtts-bridge/index.md) as well before a successful build.
+TLS 1.3 is supported for the HTTPS client. This configuration uses FreeRTOS Heap3. Configure the [MQTTS bridge](../mqtts-bridge/index.md) as well before building.
 
 ## Software and Hardware Requirements
 
 - SiWx917 kit
-- Wi-Fi AP
+- Wi-Fi access point
 - Local HTTPS server that supports Range requests, on the same LAN as the board
-- `chip-tool` or other commissioning tool
+- `chip-tool` or another commissioning tool
 - Serial terminal attached to the device console (Matter shell)
 
-Edit the headers below before you [build and flash](../index.md#build-and-flash). Point them at your LAN OTA server, then continue at [How to Test](#how-to-test).
+Edit the following headers before you [build and flash](../index.md#build-and-flash). Configure the HTTPS OTA settings for your LAN server, then continue to [How to Test](#how-to-test).
 
 ### Wi-Fi / IPv4 (`slc/config/sl_matter_wifi_config.h`)
 
@@ -34,7 +33,7 @@ Edit the headers below before you [build and flash](../index.md#build-and-flash)
 
 ### HTTPS OTA (`slc/config/sl_matter_https_ota_config.h`)
 
-Update these defines to match your HTTPS OTA server. Dual-stack thermostat includes `matter_https_ota`. Host in the URL may be DNS or IPv4 (no IPv6): `https://host[:port]/path`.
+Update these definitions to match your HTTPS OTA server. The dual-stack thermostat project includes `matter_https_ota`. The URL host can be a DNS name or an IPv4 address; IPv6 URL hosts are not supported. Use this format: `https://host[:port]/path`.
 
 
 | Symbol                                 | Default (source)                         | Set to                                                                     | Description                                                                                            |
@@ -63,18 +62,18 @@ HTTPS in this project is vendor OTA via `VendorOTARequestor` / `HttpsDownloader`
 
 ## Runtime flow
 
-1. HTTPS OTA client Start / Init runs from `VendorOTARequestor` on connectivity.
-2. One-shot / periodic OTA is driven by the Matter shell `https-ota` commands. The shell queues the work onto the app / system layer and does not block on the download.
+1. `VendorOTARequestor`  starts and initializes the HTTPS OTA client when connectivity is established.
+2. The Matter shell `https-ota` commands queue one-shot or periodic OTA work on the app or system layer. The commands do not block while the download runs.
 
-`https-ota url` replies once the work is queued. Download progress and RESULT lines appear in the device log.
+The `https-ota url` command replies when the work is queued. Download progress and RESULT lines appear in the device log.
 
 
 | Shell command             | Behaviour                                                                         |
 | ------------------------- | --------------------------------------------------------------------------------- |
-| `https-ota url <url>`     | Queues one-shot vendor HTTPS OTA onto the app / system layer. Does not write NVM. |
-| `https-ota abort`         | Cancels in-progress HTTPS OTA.                                                    |
-| `https-ota default <url>` | Sets the periodic check URL (RAM only, lost on reboot).                           |
-| `https-ota status`        | Prints state / offset / downloaded / percent / last result.                       |
+| `https-ota url <url>`     | Queues a one-shot vendor HTTPS OTA request on the app or system layer. Does not write to NVM. |
+| `https-ota abort`         | Cancels an in-progress HTTPS OTA request.                                                    |
+| `https-ota default <url>` | Sets the periodic check URL in RAM. The URL is lost on reboot.                           |
+| `https-ota status`        | Prints the state, offset, downloaded amount, percentage, and last result.                       |
 
 
 ```text
@@ -93,11 +92,11 @@ Usage: https-ota <url|abort|default|status>
 
 ### 1. Prepare the image and server
 
-1. Generate a multi-image OTA file with a software version greater than the flashed software version.
+1. Generate a multi-image OTA file with a software version greater than the version of the software currently flashed on the device.
 2. Place the OTA file on the server.
 3. Start an HTTPS server that supports Range requests.
-4. Note the URL, including host, port, and path: `https://<url>:<port>/<path-to-ota-file>.ota`.
-5. Ensure `SL_MATTER_HTTP_TLS_HOSTNAME` / `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` match the server certificate, or leave the CA empty to use the default NWP index.
+4. Note the URL, including the host, port, and path. Use this format: `https://<url>:<port>/<path-to-ota-file>.ota`.
+5. Ensure `SL_MATTER_HTTP_TLS_HOSTNAME` / `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` match the server certificate, or leave the CA certificate empty to use the default NWP index.
 
 
 
@@ -116,7 +115,7 @@ Commissioning brings Wi-Fi up. HTTPS OTA starts from `VendorOTARequestor` once c
 
 ### 3. Confirm the HTTPS client is ready
 
-Wait for client init before starting a download. Expect logs similar to:
+Connectivity must be established before the HTTPS OTA client can initialize. Wait for client initialization before starting a download. The device log should include messages similar to these:
 
 ```text
 [0000:00:12.801][info][DL] [HTTPS] TLS CA loaded at index: 0
@@ -127,7 +126,7 @@ Wait for client init before starting a download. Expect logs similar to:
 
 ### 4. Start a one-shot download
 
-From the Matter shell:
+From the Matter shell, run:
 
 ```text
 matterCli> https-ota url <url>
@@ -135,9 +134,9 @@ matterCli> https-ota url <url>
 
 For example: `https-ota url https://<url>:<port>/<path-to-ota-file>.ota`
 
-The shell accepts the command once the work is queued. Use `https-ota status` to inspect state, progress, and the last result.
+The shell accepts the command when the work is queued. Use `https-ota status` to inspect the state, progress, and last result.
 
-Verify the device log for a successful download start:
+Verify that the device log shows the download started. For example:
 
 ```text
 [0000:02:39.027][info][SWU] [HTTPS-OTA] using passed url=https://<url>:<port>/<path-to-ota-file>.ota
@@ -164,7 +163,7 @@ Verify the device log for a successful download start:
 
 ### 5. Confirm apply and the new version
 
-When the download finishes, verify:
+When the download finishes, verify that the log reports a successful result, applies the image, and initiates a soft reset. For example:
 
 ```text
 .
@@ -194,9 +193,9 @@ After the soft reset, verify the updated software version:
 
 
 
-### 6. Periodic URL and abort
+### 6. Set a periodic URL or abort a download
 
-Update the periodic check URL in RAM:
+To set the periodic check URL in RAM, run:
 
 ```text
 matterCli> https-ota default <url>
@@ -204,13 +203,13 @@ matterCli> https-ota default <url>
 
 For example: `https-ota default https://otaserver.com:8443/image.ota`
 
-Cancel a download that is still in progress:
+To cancel an in-progress download, run:
 
 ```text
 matterCli> https-ota abort
 ```
 
-When the periodic timer starts a download, the log uses the periodic URL. The rest of the download matches the one-shot path:
+When the periodic timer starts a download, the log shows the periodic URL. The rest of the download follows the one-shot flow:
 
 ```text
 [0000:01:31.356][info][SWU] [HTTPS-OTA] using periodic url=https://otaserver.com:8443/image.ota
@@ -226,7 +225,7 @@ When the periodic timer starts a download, the log uses the periodic URL. The re
 
 ### 7. Coexistence with Matter OTA
 
-When a Matter OTA download is already in progress, an HTTPS OTA request fails:
+The supplied logs show that an HTTPS OTA request fails while a Matter OTA download is in progress:
 
 ```text
 [0000:00:53.299][info][SWU] [HTTPS-OTA] using passed url=https://192.168.50.145:8443/image.ota

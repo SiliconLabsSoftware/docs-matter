@@ -2,7 +2,7 @@
 
 ## Prerequisite
 
-Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_thermostat_dual_stack_freertos`) before you change these settings. Follow [Matter Services](../index.md).
+Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_thermostat_dual_stack_freertos`) before changing these settings. Follow [Matter Services](../index.md).
 
 ## Description
 
@@ -10,16 +10,17 @@ Configure the MQTTS bridge:
 
 - **MQTT bridge** — auto-connect after commission and after disconnection; publish filtered attribute reports; inject filtered thermostat commands from MQTT
 
-The MQTTS client uses TLS 1.2 and FreeRTOS Heap3. TLS 1.3 is not used by the MQTTS client. Configure [HTTPS OTA](../https-ota/index.md) as well before a successful build.
+The MQTTS client uses TLS 1.2 and FreeRTOS Heap3. Configure [HTTPS OTA](../https-ota/index.md) before building.
 
 ## Software and Hardware Requirements
 
 - SiWx917 kit
-- Wi-Fi AP
+- Wi-Fi access point
 - Mosquitto (or other MQTT broker) on the same LAN as the board
-- `chip-tool` or other commissioning tool
+- `chip-tool` or another commissioning tool
 
-Edit the headers below before you [build and flash](../index.md#build-and-flash). Point them at your LAN broker, then continue at [How to Test](#how-to-test).
+Edit the following headers before you [build and flash](../index.md#build-and-flash). Configure them for your LAN broker, then continue to [How to Test](#how-to-test).
+
 
 ### Wi-Fi / IPv4 (`slc/config/sl_matter_wifi_config.h`)
 
@@ -85,7 +86,7 @@ Service lifecycle is owned by `BaseApplication` (not a thermostat AppTask demo):
 1. After commissioning completes, or on `kWiFiConnectivityChange` with `kConnectivity_Established` while provisioned, `BaseApplication::OnPlatformEvent` calls `MatterMqttClient::Init()`.
 2. `MatterMqttClient` Start / Init / Connect chain: Connect runs from `OnInitDone`. On Connect success, the MQTT bridge inits and subscribes to one wildcard command topic.
 3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the bridge shuts down.
-4. If Connect fails while Wi-Fi is still up (broker down / unreachable), Connect retries with exponential backoff from `SL_MATTER_MQTT_RECONNECT_*`.
+4. If the connection fails while Wi-Fi remains available, the client retries using the configured backoff settings.
 5. Filtered thermostat attribute writes publish MQTT reports. Inbound commands on the wildcard topic are checked for a valid topic format and filtered before they inject Matter commands (for example `SetpointRaiseLower`).
 
 Event types come from `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start/stop is registered via `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
