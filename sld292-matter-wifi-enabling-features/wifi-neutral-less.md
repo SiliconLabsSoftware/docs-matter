@@ -1,0 +1,53 @@
+# Matter over Wi-Fi Neutral-less Switch
+
+This page explains how Matter over Wi-Fi neutral-less switches work on the Silicon Labs SiWG917 platform, including power constraints, operational scenarios, and Matter device type selection.
+
+## Overview
+
+Neutral-less smart switches are designed to retrofit existing wall-switch installations where a neutral wire is not available. Because the switch draws its operating power through the connected load when the load is turned off, strict current-draw limits are required to prevent visible flickering of the connected lighting.
+
+On the Silicon Labs **SiWG917** platform, neutral-less switch applications are built with Matter over Wi-Fi and [Intermittently Connected Device (ICD)](./wifi-sleepy-end-device.md) support to keep average current draw within hardware limits during normal operation.
+
+## Power Constraints
+
+To maintain reliable operation and avoid visible light flickering when the switch is logically **off**:
+
+- **Off-state current limit**: The average current draw must not exceed **30 mA at 3.3 V for more than 250 ms**.
+- **Short TX bursts**: Brief current spikes (such as during Wi-Fi transmission) are acceptable because bulk capacitors in the hardware design buffer temporary increases. Exceeding 30 mA for longer than 250 ms, however, can cause noticeable flicker.
+- **On-state operation**: When the switch is logically **on**, the device has full power availability.No limits in the average current draw.
+
+## Matter Device Type Selection
+
+In Matter terminology, a *Switch* device type sends commands to control another device. A neutral-less smart switch, however, receives commands (such as On/Off or Level Control) from a Matter controller and directly controls the connected load (for example, through a solid-state relay).
+
+- **Matter 1.4 and later**: A wall-mounted switch used to retrofit an existing installation should use the **Mounted On/Off Control** (`MountedOnOffControl`) or **Mounted Dimmable Control** device type. A Mounted On/Off Control is a fixed device that provides power to a connected device or power circuit and switches that power on or off—intended for wall-mounted or hardwired load controllers.
+- **Prior to Matter 1.4**: Devices can use the device type of the controlled load (for example, On/Off Light).
+
+> **Note**: Silicon Labs sample applications use generic configurations to fit the broadest set of use cases. When developing a final product, configure the device type to best match your application and target ecosystem automations (for example, room-wide "All Lights On/Off" presets):
+>
+> - A light switch controlling lighting: **Mounted On/Off Control** / **Mounted Dimmable Control** (Matter 1.4+) or **Light**
+> - A switch controlling a bathroom fan: **Fan**
+> - A switch controlling a wall outlet: **Outlet**
+
+
+## Building with Simplicity Studio
+
+To build a Matter over Wi-Fi Neutral-less Switch application in Simplicity Studio:
+
+1. Create a Matter over Wi-Fi project for your SiWG917 SoC board using the **New Project Wizard**.
+2. Enable ICD support by installing the `ICD Management` cluster and its components (`matter_icd_management` and `matter_icd_core`, as applicable), as described in [Building with ICD Functionality](./wifi-sleepy-end-device.md#building-with-icd-functionality).
+3. Navigate to the **Software Components** tab and install the **Neutral-less Switch Wi-Fi** component.
+4. Open `sl_net_application_profile_config.h` and set `SL_NET_APP_PROFILE` to `SL_NET_APP_PROFILE_NEUTRAL_LESS_SWITCH`:
+
+   ```c
+   #define SL_NET_APP_PROFILE SL_NET_APP_PROFILE_NEUTRAL_LESS_SWITCH
+   ```
+
+5. *(Recommended for power measurements)* Install the `matter_platform_low_power` component to disable the CLI, LCD/display, UART, and logging peripherals.
+6. Build and flash the application, then commission the device to a Matter ecosystem over BLE + Wi-Fi.
+7. Measure power consumption with the Simplicity Studio Energy Profiler or an external power meter, as described in [Power Measurements for Wi-Fi Devices](./wifi-sleepy-end-device.md#power-measurements-for-wi-fi-devices).
+
+## Related Documentation
+
+- [Matter over Wi-Fi Intermittently Connected Devices (ICD)](./wifi-sleepy-end-device.md)
+- [Reducing Power Consumption for ICD End Devices](./optimizing-power-sleepy-device.md)
