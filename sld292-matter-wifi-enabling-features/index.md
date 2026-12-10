@@ -3,6 +3,7 @@
 Matter Over Wi-Fi supports the following features on NCP and SoC variants.
 
 - [**Intermittently Connected Devices (ICD), formerly Sleepy End Devices (SED)**](./wifi-sleepy-end-device.md)
+- [**Neutral-less Devices**](./wifi-neutral-less.md)
 - [**Matter + AWS**](/matter/{build-docspace-version}/matter-aws-feature/index)
 - [**Interoperability with Ecosystems**](./ecosystem-setup.md)
 - [**Optimization of Memory Usage**](./optimizing-memory-usage.md)
