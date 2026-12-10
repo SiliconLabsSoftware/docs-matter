@@ -4,7 +4,7 @@ The commands in this guide use a POSIX shell and assume the West workspace is `~
 
 ## Set Up Simplicity SDK for Zephyr
 
-Follow the [Simplicity SDK for Zephyr Getting Started Guide](https://docs.silabs.com/zephyr/latest/zephyr-getting-started/getting-started-guide) to install the host tools, create the workspace, fetch the Silicon Labs binary blobs, and install the toolchain. For SiWx917, also flash the matching NWP firmware.
+Follow the [Simplicity SDK for Zephyr Getting Started Guide](https://docs.silabs.com/zephyr/latest/zephyr-getting-started/getting-started-guide) to install the host tools, create the workspace, fetch the Silicon Labs binary blobs, and install the toolchain. For SiWx917, also flash the matching NWP firmware as described below.
 
 Activate the workspace's Python virtual environment before running West commands:
 
@@ -12,6 +12,20 @@ Activate the workspace's Python virtual environment before running West commands
 cd ~/workspace
 source .venv/bin/activate
 ```
+
+### Flash the SiWx917 NWP Firmware
+
+SiWx917 Matter applications require WiseConnect NWP connectivity firmware that matches the Zephyr and `hal_silabs` release in the workspace. Fetch the blobs if needed, then flash the NWP image with Simplicity Commander from the West workspace root:
+
+```sh
+cd ~/workspace
+west blobs fetch hal_silabs
+commander flash modules/hal/silabs/zephyr/blobs/wiseconnect/connectivity_firmware/standard/SiWG917-*.rps
+```
+
+Repeat this step after you update Zephyr or the Silicon Labs binary blobs. Keep the NWP firmware, workspace modules, and Matter revision aligned to the same release.
+
+The application UART console uses 115200 8N1. To print the NWP firmware version from the Zephyr shell, enable `CONFIG_SIWX91X_VERSION_SHELL` in the application configuration.
 
 ## Install Generate-Ninja (GN)
 
