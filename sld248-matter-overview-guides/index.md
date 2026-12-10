@@ -9,4 +9,5 @@ The Overview pages offer a general review of Matter topics including:
 - [Matter SLC CLI Setup and Build Instructions](./matter-slc-cli.md)
 - [Matter Solutions](./matter-solutions.md)
 - [Code Size Savings](./code-size-savings.md)
+- [Matter Flash and RAM Memory Requirements](/matter/{build-docspace-version}/matter-prerequisites/memory-requirements)
 - [Matter Logging Configurations](./matter-logging-configuration.md)
