@@ -4,7 +4,7 @@ This Quick-Start Guide will demo the out-of-box experience for adding an SiWx917
 
 ## Software Requirements
 
-- Simplicity Studio v6 with SiSDK - 2026.6.2 + Silicon Labs Matter - 2.9.2 + WiSeConnect - 4.1.2
+- Simplicity Studio v6 with SiSDK - 2026.12.0 + Silicon Labs Matter - 2.10.0 + WiSeConnect - 4.2.0
 - Simplicity Connect mobile App on Smartphone
 
 ## Hardware Requirements
