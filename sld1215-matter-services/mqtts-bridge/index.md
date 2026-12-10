@@ -8,7 +8,7 @@ Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_ther
 
 Configure the MQTTS bridge:
 
-- **MQTT bridge** — auto-connect after commission / Wi-Fi up; publish filtered attribute reports; inject thermostat commands from MQTT
+- **MQTT bridge** — auto-connect after commission and after disconnection; publish filtered attribute reports; inject filtered thermostat commands from MQTT
 
 The MQTTS client uses TLS 1.2 and FreeRTOS Heap3. TLS 1.3 is not used by the MQTTS client. Configure [HTTPS OTA](../https-ota/index.md) as well before a successful build.
 
@@ -18,7 +18,6 @@ The MQTTS client uses TLS 1.2 and FreeRTOS Heap3. TLS 1.3 is not used by the MQT
 - Wi-Fi AP
 - Mosquitto (or other MQTT broker) on the same LAN as the board
 - `chip-tool` or other commissioning tool
-- Serial terminal attached to the device console (Matter shell)
 
 Edit the headers below before you [build and flash](../index.md#build-and-flash). Point them at your LAN broker, then continue at [How to Test](#how-to-test).
 
@@ -84,10 +83,10 @@ TLS credential macros are PEM string literals with `\n` at the end of each line.
 Service lifecycle is owned by `BaseApplication` (not a thermostat AppTask demo):
 
 1. After commissioning completes, or on `kWiFiConnectivityChange` with `kConnectivity_Established` while provisioned, `BaseApplication::OnPlatformEvent` calls `MatterMqttClient::Init()`.
-2. `MatterMqttClient` Start / Init / Connect chain: Connect runs from `OnInitDone`. On Connect success, the MQTT bridge inits and subscribes to command topics.
+2. `MatterMqttClient` Start / Init / Connect chain: Connect runs from `OnInitDone`. On Connect success, the MQTT bridge inits and subscribes to one wildcard command topic.
 3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the bridge shuts down.
 4. If Connect fails while Wi-Fi is still up (broker down / unreachable), Connect retries with exponential backoff from `SL_MATTER_MQTT_RECONNECT_*`.
-5. Filtered thermostat attribute writes publish MQTT reports. Inbound MQTT command topics inject Matter commands (for example `SetpointRaiseLower`).
+5. Filtered thermostat attribute writes publish MQTT reports. Inbound commands on the wildcard topic are checked for a valid topic format and filtered before they inject Matter commands (for example `SetpointRaiseLower`).
 
 Event types come from `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start/stop is registered via `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
 
@@ -101,11 +100,13 @@ Event types come from `third_party/matter_sdk/src/include/platform/CHIPDeviceEve
 
 These prints mark when MQTT Init is kicked. Attribute reports and command injection are handled by `MatterMqttBridge` after Connect succeeds.
 
-After Connect, the bridge:
+After Connect, the bridge opens one command subscription:
 
-- Subscribes to `matter/v1/{nodeId}/ep/{endpoint}/cluster/+/cmd/+` per non-root endpoint
-- Publishes attribute reports on filtered changes
-- Dispatches inbound command topics into Matter invoke
+- Subscription topic: `matter/v1/{nodeId}/ep/+/cluster/+/cmd/+`. Each `+` matches one topic level (endpoint, cluster, or command).
+- Root endpoint `0` is rejected by `IsEndpointAllowed`. Any other endpoint must be configured and enabled, and the cluster command must pass the filter, before invoke.
+- Filtered inbound commands dispatch into Matter invoke.
+
+Publish a command on a concrete topic. The thermostat filter below is what the wildcard matches for `SetpointRaiseLower`.
 
 Thermostat filters (endpoint `1`, cluster `0x201`):
 
@@ -116,7 +117,7 @@ Thermostat filters (endpoint `1`, cluster `0x201`):
 | Command inject   | SetpointRaiseLower `0`                                                                                  | `matter/v1/{nodeId}/ep/1/cluster/201/cmd/0`         |
 
 
-`{nodeId}` is uppercase hex without `0x` or leading zeros (fabric NodeId once known). In the logs below, `0x000000000000002A` is topic node `2A`.
+Every id in a topic is uppercase hex with no `0x` prefix and no leading zeros. `{attrId}` is `0`, `11`, `12`, or `1C`. A fabric NodeId of `0x000000000000002A` is topic node `2A`. Cluster `0x0201` is topic segment `201`.
 
 Attribute report payload:
 
@@ -134,18 +135,6 @@ Command payload (strict JSON, no whitespace; string values only):
 
 ## How to Test
 
-Open a serial terminal to the device console before you commission. Matter shell is enabled for this dual-stack thermostat build (`matter_shell` / `ENABLE_CHIP_SHELL`).
-
-From `MatterShell.cpp`:
-
-- `chip::startShellTask()` creates a dedicated FreeRTOS/`osThread` task named `shell` (below-normal priority) that runs `chip::Shell::Engine::Root().RunMainLoop()`.
-- Shell I/O is over UART. Device logs are typically on JLink RTT, so keep both open while testing.
-- Built-in Silabs registrations from `MatterShell.cpp`:
-  - `memory heap` — prints used / total heap and high watermark (`sl_memory_get_*`)
-  - `silabs …` — dispatches to Silicon Labs CLI when `SL_CATALOG_CLI_PRESENT`
-  - `watchdog starve` — only when watchdog test builds are enabled
-
-MQTT starts on its own after connect. This build does not register a `demo mqtt` shell command.
 
 ### 1. Commission and check the thermostat
 
@@ -165,3 +154,33 @@ chip-tool thermostat read occupied-cooling-setpoint 1 1
 # Expect "2500" value as output in chip-tool log
 ```
 
+### 2. Bridge logs
+
+After Connect, the console shows bridge init, the fabric NodeId, and the one wildcard command subscription. A later attribute report uses that same node id on the wire (`2A`).
+
+```text
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] Init (mqtt connected=1)
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] MQTT device id ready: 0x000000000000002A
+[0000:00:10.309][info][SVR] [MQTT-BRIDGE] subscribed command subscription nodeId=0x000000000000002A topic=matter/v1/2A/ep/+/cluster/+/cmd/+
+...
+[0000:01:04.314][info][SVR] [MQTT-BRIDGE] attribute publish #1 topic=matter/v1/2A/ep/1/cluster/201/attr/0 payload={"value":"2400"}
+```
+
+### 3. Publish SetpointRaiseLower
+
+Publish the concrete command topic. NodeId `0x000000000000002A` is topic node `2A`.
+
+```bash
+mosquitto_pub -h example.com -p 8883 --cafile ./certs/ca.crt -i external_publisher -q 0 \
+  -t "matter/v1/2A/ep/1/cluster/201/cmd/0" \
+  -m '{"args":{"mode":"2","amount":"1"}}'
+```
+
+### 4. Verify the command with chip-tool
+
+`mode` `2` is Both and `amount` `1` is `+0.1°C`. Setpoint attributes are in `0.01°C`, so the occupied cooling setpoint written as `2500` becomes `2510`.
+
+```bash
+chip-tool thermostat read occupied-cooling-setpoint 1 1
+# Expect "2510" value as output in chip-tool log
+```

@@ -110,13 +110,6 @@ After flashing the image on the BRD4338A board, run the following from `chip-too
 chip-tool pairing ble-wifi 1 <SSID> <PSK> 20202021 3840
 # Expect successful commissioning in chip-tool log
 
-# Write to device using chip-tool
-chip-tool thermostat write occupied-cooling-setpoint 2500 1 1
-# Expect success in chip-tool log
-
-# Read from device using chip-tool
-chip-tool thermostat read occupied-cooling-setpoint 1 1
-# Expect "2500" value as output in chip-tool log
 ```
 
 Commissioning brings Wi-Fi up. HTTPS OTA starts from `VendorOTARequestor` once connectivity is established.
