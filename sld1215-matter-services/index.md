@@ -1,8 +1,31 @@
 # Matter Services
 
+- Matter Services is a Silicon Labs–specific set of features that lets a Matter device connect directly to
+    other systems, such as an MQTT broker or an HTTPS update server, without going through a Matter controller.
+- You can still control the device with chip-tool or any other controller. With Matter Services, you can also
+    control it through an MQTT broker: send simple commands to the device, and the broker receives the
+    status of any attribute that changes.
+- You can also update the device firmware over HTTPS (OTA) from your own web server.
+
+## Matter Services Features
+
+Matter Services includes two features:
+
+- **MQTTS Bridge** — Sends the thermostat's attribute status to an MQTT broker over a secure connection, and accepts simple commands from the broker, such as raising or lowering the temperature setpoint. See [MQTTS Bridge](./mqtts-bridge/index.md).
+- **HTTPS OTA** — Downloads a new firmware image from your own web server over a secure connection and updates the device. See [HTTPS OTA](./https-ota/index.md).
+
+## Supported Hardware and Application
+
+Matter Services currently works with the following hardware and application:
+
+- **Board** — SiWx917 **BRD4338A**
+- **Application** — Dual-stack **Thermostat** app (`matter_wifi_soc_thermostat_dual_stack_freertos`)
+
+## Build Guide
+
 Build the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_thermostat_dual_stack_freertos`) to evaluate Matter with an MQTTS bridge and vendor HTTPS OTA. Create the project, configure both services, and then build and flash it.
 
-## Creating Thermostat Demo in Studio
+### Creating Thermostat Demo in Studio
 
 1. Go to **Home**, select **Matter** projects.
   ![Matter projects home](./images/matter-projects-home.png)
@@ -20,16 +43,14 @@ Build the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_therm
 
 Leave the project open. Configure both services in the next section before building.
 
-## Configuration
+### Configuration
 
 Before building, configure both services:
 
 - **[MQTTS Bridge](./mqtts-bridge/index.md)** — broker, TLS, and reconnect settings; then attribute reports and command inject
 - **[HTTPS OTA](./https-ota/index.md)** — OTA URL, TLS, and the `https-ota` shell; then the download and apply steps
 
-
-
-## Build and flash
+### Build and flash
 
 1. In VS Code, select the build icon next to the project name.
   ![Open in VS Code and build](./images/open-vscode-build.png)
@@ -42,4 +63,3 @@ After flashing the image, follow the test procedures in each guide:
 
 - [MQTTS Bridge — How to Test](./mqtts-bridge/index.md#how-to-test)
 - [HTTPS OTA — How to Test](./https-ota/index.md#how-to-test)
-
