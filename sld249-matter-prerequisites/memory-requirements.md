@@ -33,21 +33,21 @@ The following table lists memory requirements for Matter Wi-Fi SoC FreeRTOS exam
 
 | Sample | Flash (KB) | RAM (KB) |
 | --- | ---: | ---: |
-| Platform Template | 557.4 | 320.4 |
-| Refrigerator | 610.4 | 320.4 |
-| Air Quality Sensor | 614.4 | 320.4 |
-| Fan Control | 615.0 | 320.4 |
-| Range Hood | 616.5 | 320.4 |
-| Oven | 620.1 | 320.4 |
-| On/Off Plug | 638.6 | 320.4 |
-| Closure | 638.8 | 320.4 |
-| Thermostat | 642.4 | 320.4 |
-| Multi Sensor | 643.1 | 319.4 |
-| Lighting | 656.0 | 320.4 |
-| Light Switch | 665.4 | 320.4 |
-| Lock | 682.0 | 319.4 |
-| EVSE | 686.4 | 320.4 |
-| Thermostat (Dual Stack) | 757.1 | 320.4 |
+| Platform Template | 462 | 155 |
+| Refrigerator | 485 | 180 |
+| Air Quality Sensor | 494 | 180 |
+| Fan Control | 494 | 180 |
+| Range Hood | 494 | 180 |
+| Oven | 495 | 181 |
+| On/Off Plug | 515 | 182 |
+| Closure | 509 | 181 |
+| Thermostat | 510 | 182 |
+| Multi Sensor | 516 | 185 |
+| Lighting | 532 | 184 |
+| Light Switch | 532 | 180 |
+| Lock | 523 | 183 |
+| EVSE | 543 | 183 |
+| Thermostat (Dual Stack) | 604 | 183 |
 
 ### Notes
 
