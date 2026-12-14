@@ -4,6 +4,15 @@
 
 Complete the [Build and Configuration](./build-and-configuration.md) steps, then build and flash the image to the BRD4338A board. See [Build and Flash](../index.md#build-and-flash).
 
+This procedure uses the Thermostat reference application. The following endpoint `1`, cluster `0x201` attributes and command are on its allow-list:
+
+| Direction        | Path IDs                                                                                                | Topic                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Attribute report | LocalTemperature `0`, OccupiedCoolingSetpoint `0x11`, OccupiedHeatingSetpoint `0x12`, SystemMode `0x1C` | `matter/v1/{nodeId}/ep/1/cluster/201/attr/{attrId}` |
+| Command inject   | SetpointRaiseLower `0`                                                                                  | `matter/v1/{nodeId}/ep/1/cluster/201/cmd/0`         |
+
+`{attrId}` is `0`, `11`, `12`, or `1C`. The `SetpointRaiseLower` command takes `mode` (enum, decimal) and `amount` (int8) arguments.
+
 Required tools:
 
 - `chip-tool` or another commissioning tool
@@ -11,7 +20,7 @@ Required tools:
 - `mosquitto_pub` or another MQTT client
 - Serial terminal attached to the device console
 
-## 1. Commission and Check the Thermostat
+## 1. Commission and Check the Device
 
 After flashing the image on the BRD4338A board, run the following from `chip-tool`:
 

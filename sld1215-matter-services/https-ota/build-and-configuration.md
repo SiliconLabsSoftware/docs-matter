@@ -2,7 +2,7 @@
 
 ## Prerequisite
 
-Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_thermostat_dual_stack_freertos`) before changing these settings. Follow the [Matter Services](../index.md) build guide.
+Create the reference application project in Simplicity Studio before changing these settings. Follow the [Matter Services](../index.md#build-guide) build guide.
 
 ## Build Configuration
 

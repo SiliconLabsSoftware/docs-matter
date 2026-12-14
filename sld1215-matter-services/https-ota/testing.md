@@ -18,7 +18,7 @@ Required tools:
 4. Note the URL, including the host, port, and path, in the format `https://<url>:<port>/<path-to-ota-file>.ota`.
 5. Ensure that the TLS hostname and CA certificate (set in the header or provisioned) match the server certificate, or leave the CA certificate empty to use the default NWP index.
 
-## 2. Commission and Check the Thermostat
+## 2. Commission the Device
 
 After flashing the image on the BRD4338A board, run the following from `chip-tool`:
 

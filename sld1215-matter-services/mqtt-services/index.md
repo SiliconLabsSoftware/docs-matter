@@ -1,4 +1,4 @@
-# MQTT Services — SiWx917 Dual-Stack Thermostat
+# MQTT Services
 
 ## Overview
 
@@ -11,25 +11,23 @@ MQTT Services connects a Matter device to an MQTT broker over a secure TLS conne
 | Device to broker | MQTT message published to an attribute topic            | Change to an allowed attribute in the Matter data model                |
 | Broker to device | MQTT message received on a command topic                | Matter cluster command invoked on the device                           |
 
-Matter attribute changes are translated into MQTT messages, and MQTT messages are translated into Matter commands. MQTT clients can therefore monitor and control the thermostat without a Matter controller such as `chip-tool`. Matter controllers continue to work in parallel.
+Matter attribute changes are translated into MQTT messages, and MQTT messages are translated into Matter commands. MQTT clients can therefore monitor and control the device without a Matter controller such as `chip-tool`. Matter controllers continue to work in parallel.
 
 MQTT Services uses TLS 1.2 and FreeRTOS Heap3. Both Matter Services features must be configured before building. See [HTTPS OTA](../https-ota/index.md).
 
 ## Features
 
-- **Attribute Reporting** — Publishes an MQTT message to the broker whenever one of the following Thermostat attributes changes: LocalTemperature, OccupiedCoolingSetpoint, OccupiedHeatingSetpoint, or SystemMode.
-- **Command Injection** — Translates MQTT messages received from the broker into Matter commands. The supported command is `SetpointRaiseLower`, which raises or lowers the temperature setpoint.
+- **Attribute Reporting** — Publishes an MQTT message to the broker whenever an allowed attribute changes.
+- **Command Injection** — Translates MQTT messages received from the broker into Matter cluster commands and invokes them on the device.
 - **TLS Transport Security** — Encrypts the broker connection with TLS 1.2. Optional server certificate verification through a CA certificate.
 - **Client Authentication** — Supports MQTT username and password authentication, and mutual TLS with a client certificate and private key for brokers that require them.
-- **Automatic Connection** — Connects to the broker after commissioning completes and whenever Wi-Fi connectivity is established, and disconnects when Wi-Fi connectivity is lost.
-- **Reconnection with Exponential Backoff** — Retries a failed connection while Wi-Fi is available. The delay doubles after each failed attempt, up to a configurable maximum.
-- **Allow-List Filtering** — Accepts only a fixed set of Thermostat attributes and commands. Messages for any other endpoint, cluster, attribute, or command are ignored.
+- **Allow-List Filtering** — Accepts only the attributes and commands on the allow-list. Messages for any other endpoint, cluster, attribute, or command are ignored.
 - **Flexible Configuration Source** — Broker settings are compiled into the firmware for development, or provisioned into persistent storage for production.
 
 ## Supported Hardware and Software
 
 - **Board** — SiWx917 BRD4338A
-- **Application** — Dual-stack Thermostat (`matter_wifi_soc_thermostat_dual_stack_freertos`)
+- **Reference application** — See [Matter Services](../index.md#prerequisites)
 - **Network** — Wi-Fi access point with an MQTT broker, such as Mosquitto, on the same LAN as the board
 - **Tools** — `chip-tool` or another commissioning tool, and an MQTT client such as `mosquitto_pub`
 
@@ -48,7 +46,7 @@ The service lifecycle is owned by `BaseApplication`, not by an application task.
 2. The `MatterMqttClient` Init and Connect sequence runs Connect from `OnInitDone`. On Connect success, the MQTT layer initializes and subscribes to one wildcard command topic.
 3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the MQTT layer shuts down.
 4. If the connection fails while Wi-Fi remains available, the client retries using the configured backoff settings.
-5. Writes to filtered Thermostat attributes publish MQTT reports. Inbound commands on the wildcard topic are checked for a valid topic format and filtered before they are injected as Matter commands (for example, `SetpointRaiseLower`).
+5. Writes to allowed attributes publish MQTT reports. Inbound commands on the wildcard topic are checked for a valid topic format and filtered before they are injected as Matter commands.
 
 Event types are defined in `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start and stop are registered through `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
 
@@ -68,16 +66,16 @@ After Connect, the service opens one command subscription:
 - **Endpoint filtering** — Root endpoint `0` is rejected by `IsEndpointAllowed`. Any other endpoint must be configured and enabled, and the cluster command must pass the filter, before it is invoked.
 - **Command dispatch** — Filtered inbound commands are dispatched into Matter invoke.
 
-Thermostat filters (endpoint `1`, cluster `0x201`):
+Topic formats:
 
-| Direction        | Path IDs                                                                                                | Topic shape                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Attribute report | LocalTemperature `0`, OccupiedCoolingSetpoint `0x11`, OccupiedHeatingSetpoint `0x12`, SystemMode `0x1C` | `matter/v1/{nodeId}/ep/1/cluster/201/attr/{attrId}` |
-| Command inject   | SetpointRaiseLower `0`                                                                                  | `matter/v1/{nodeId}/ep/1/cluster/201/cmd/0`         |
+| Direction        | Topic                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| Attribute report | `matter/v1/{nodeId}/ep/{endpoint}/cluster/{clusterId}/attr/{attrId}`   |
+| Command inject   | `matter/v1/{nodeId}/ep/{endpoint}/cluster/{clusterId}/cmd/{commandId}` |
 
-Every ID in a topic is uppercase hexadecimal with no `0x` prefix and no leading zeros. `{attrId}` is `0`, `11`, `12`, or `1C`. A fabric NodeId of `0x000000000000002A` is topic node `2A`. Cluster `0x0201` is topic segment `201`.
+Every ID in a topic is uppercase hexadecimal with no `0x` prefix and no leading zeros. For example, a fabric NodeId of `0x000000000000002A` is topic node `2A`, and cluster ID `0x0201` is topic segment `201`.
 
-Attribute report payload:
+Attribute report payload (example):
 
 ```json
 {"value":"2500"}
@@ -86,7 +84,9 @@ Attribute report payload:
 Command payload (strict JSON, no whitespace, string values only):
 
 ```json
-{"args":{"mode":"2","amount":"1"}}
+{"args":{"<field>":"<value>"}}
 ```
 
-`mode` and `amount` map to the Thermostat `SetpointRaiseLower` command (`mode` is an enum in decimal, `amount` is an int8). Empty arguments use `{}`.
+Command arguments are passed as string values under `args` and map to the fields of the target command. Empty arguments use `{}`.
+
+For a worked example with the reference application, see [Testing](./testing.md).

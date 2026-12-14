@@ -1,8 +1,8 @@
-# HTTPS OTA — SiWx917 Dual-Stack Thermostat
+# HTTPS OTA
 
 ## Overview
 
-OTA (over-the-air) update allows a device to receive new firmware without a cable. Matter already supports OTA through its own transfer protocol (BDX). HTTPS OTA adds a second method: the thermostat downloads the firmware image from a vendor-hosted web server over a secure TLS connection (the "S" in HTTPS). A download can be started from the device shell, or the device can check a server URL periodically. The server must support HTTP Range requests so that the image can be downloaded in parts.
+OTA (over-the-air) update allows a device to receive new firmware without a cable. Matter already supports OTA through its own transfer protocol (BDX). HTTPS OTA adds a second method: the device downloads the firmware image from a vendor-hosted web server over a secure TLS connection (the "S" in HTTPS). A download can be started from the device shell, or the device can check a server URL periodically. The server must support HTTP Range requests so that the image can be downloaded in parts.
 
 HTTPS OTA operates alongside Matter BDX. The `https-ota` Matter shell commands start and manage HTTPS OTA downloads.
 
@@ -22,7 +22,7 @@ The HTTPS client supports TLS 1.3. This configuration uses FreeRTOS Heap3. Both 
 ## Supported Hardware and Software
 
 - **Board** — SiWx917 BRD4338A
-- **Application** — Dual-stack Thermostat (`matter_wifi_soc_thermostat_dual_stack_freertos`)
+- **Reference application** — See [Matter Services](../index.md#prerequisites)
 - **Network** — Wi-Fi access point with a local HTTPS server that supports Range requests, on the same LAN as the board
 - **Tools** — `chip-tool` or another commissioning tool, and a serial terminal attached to the device console (Matter shell)
 
