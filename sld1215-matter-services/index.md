@@ -87,10 +87,15 @@ See each guide for the details:
 ### Build and flash
 
 1. In VS Code, select the build icon next to the project name.
+
   ![Open in VS Code and build](./images/open-vscode-build.png)
+
 2. After the build completes, check the VS Code terminal for logs similar to following image.
+
   ![Build success logs](./images/build-success-logs.png)
+  
 3. If the device is connected to the workstation, select the flash icon next to the project name in Studio, or use Commander to flash the image.
+
   ![Flash device](./images/flash-device.png)
 
 After flashing the image, follow the test procedures in each guide:
