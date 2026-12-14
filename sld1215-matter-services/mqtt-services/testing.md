@@ -1,0 +1,61 @@
+# MQTT Services — Testing
+
+## Prerequisite
+
+Complete the [Build and Configuration](./build-and-configuration.md) steps, then build and flash the image to the BRD4338A board. See [Build and Flash](../index.md#build-and-flash).
+
+Required tools:
+
+- `chip-tool` or another commissioning tool
+- An MQTT broker, such as Mosquitto, reachable from the board
+- `mosquitto_pub` or another MQTT client
+- Serial terminal attached to the device console
+
+## 1. Commission and Check the Thermostat
+
+After flashing the image on the BRD4338A board, run the following from `chip-tool`:
+
+```bash
+# Commission device using chip-tool
+chip-tool pairing ble-wifi 1 <SSID> <PSK> 20202021 3840
+# Expect successful commissioning in chip-tool log
+
+# Write to device using chip-tool
+chip-tool thermostat write occupied-cooling-setpoint 2500 1 1
+# Expect success in chip-tool log
+
+# Read from device using chip-tool
+chip-tool thermostat read occupied-cooling-setpoint 1 1
+# Expect "2500" value as output in chip-tool log
+```
+
+## 2. Verify MQTT Services Logs
+
+After Connect, the console shows MQTT initialization, the fabric NodeId, and the single wildcard command subscription. A later attribute report uses the same node ID on the wire (`2A`).
+
+```text
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] Init (mqtt connected=1)
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] MQTT device id ready: 0x000000000000002A
+[0000:00:10.309][info][SVR] [MQTT-BRIDGE] subscribed command subscription nodeId=0x000000000000002A topic=matter/v1/2A/ep/+/cluster/+/cmd/+
+...
+[0000:01:04.314][info][SVR] [MQTT-BRIDGE] attribute publish #1 topic=matter/v1/2A/ep/1/cluster/201/attr/0 payload={"value":"2400"}
+```
+
+## 3. Publish SetpointRaiseLower
+
+Publish to the concrete command topic. NodeId `0x000000000000002A` is topic node `2A`. For the topic and payload format, see [Topics and Payloads](./index.md#topics-and-payloads).
+
+```bash
+mosquitto_pub -h example.com -p 8883 --cafile ./certs/ca.crt -i external_publisher -q 0 \
+  -t "matter/v1/2A/ep/1/cluster/201/cmd/0" \
+  -m '{"args":{"mode":"2","amount":"1"}}'
+```
+
+## 4. Verify the Command with chip-tool
+
+`mode` `2` is Both and `amount` `1` is `+0.1°C`. Setpoint attributes are in `0.01°C`, so the occupied cooling setpoint written as `2500` becomes `2510`.
+
+```bash
+chip-tool thermostat read occupied-cooling-setpoint 1 1
+# Expect "2510" value as output in chip-tool log
+```
