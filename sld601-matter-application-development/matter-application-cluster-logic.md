@@ -128,7 +128,7 @@ Finally, add a call to `OnOffTmrStart()` at the end of your `AppInitImpl()` over
 
 In the flowchart above, `OnOffAttributeWriteStartTimer()` calls `OnOffTmrStart()` to restart the timer.
 
-### Configuration considerations for devices with multiple endpoints
+### Configuration Considerations for Devices with Multiple Endpoints
 
 If your device has several more endpoints than the Silicon Labs sample applications, some default Matter SDK resource limits may be insufficient. Review the defaults in `CHIPConfig.h` if interactions with the controller do not behave as expected.
 
