@@ -4,10 +4,14 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
 
 ## Features
 
-| Feature                                   | Description                                                                                                                                                                         |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [MQTT Services](./mqtt-services/index.md) | Translates between the MQTT layer and the Matter layer. Publishes Matter attribute changes to an MQTT broker over TLS, and converts MQTT command messages into Matter commands. |
-| [HTTPS OTA](./https-ota/index.md)         | Downloads a firmware image from a vendor-hosted web server over TLS and updates the device, alongside the standard Matter OTA (BDX) method.                                        |
+
+| Feature                                   | Description                                                                                                                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [MQTT Services](./mqtt-services/index.md) | Translates between the MQTT layer and the Matter layer. Publishes selected Matter attribute changes to an MQTT broker over TLS, and converts MQTT command messages into Matter commands. |
+| [HTTPS OTA](./https-ota/index.md)         | Downloads a firmware image from a vendor-hosted web server over TLS and updates the device, alongside the standard Matter OTA (BDX) method.                                              |
+
+
+
 
 ## Prerequisites
 
@@ -17,7 +21,11 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
   - An MQTT broker, such as Mosquitto (MQTT Services).
   - A web server that supports HTTPS and Range requests (HTTPS OTA).
 
+
+
 ## Build Guide
+
+
 
 ### Creating the Reference Project in Studio
 
@@ -35,12 +43,16 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
   ![Force generate](./images/force-generate.png)
 7. After generation succeeds, select **Open in VS Code**.
 
+
+
 ### Configuration
 
 Each feature requires server details: the MQTT broker for MQTT Services, and the OTA server for HTTPS OTA. Provisioning with `provision.py` is the primary method. Compile-time header defines are intended for development only.
 
 - [MQTT Services — Build and Configuration](./mqtt-services/build-and-configuration.md)
 - [HTTPS OTA — Build and Configuration](./https-ota/build-and-configuration.md)
+
+
 
 ### Build and Flash
 
@@ -53,7 +65,10 @@ When the server details are provisioned, flash the application image after provi
 3. If the device is connected to the workstation, select the flash icon next to the project name in Studio, or use Commander to flash the image.
   ![Flash device](./images/flash-device.png)
 
+
+
 ### Testing
 
 - [MQTT Services — Testing](./mqtt-services/testing.md)
 - [HTTPS OTA — Testing](./https-ota/testing.md)
+
