@@ -14,6 +14,35 @@ Matter Services includes two features:
 - **MQTTS Bridge** — Sends the thermostat's attribute status to an MQTT broker over a secure connection, and accepts simple commands from the broker, such as raising or lowering the temperature setpoint. See [MQTTS Bridge](./mqtts-bridge/index.md).
 - **HTTPS OTA** — Downloads a new firmware image from your own web server over a secure connection and updates the device. See [HTTPS OTA](./https-ota/index.md).
 
+### What the MQTTS Bridge can do
+
+MQTT is a simple messaging system. The thermostat and your applications both talk to a central server called a broker, so they never need to talk to each other directly. With the MQTTS Bridge, you can:
+
+- **Watch the thermostat.** The device sends a message to the broker whenever one of these values changes: the current temperature, the cooling setpoint, the heating setpoint, or the system mode.
+- **Control the thermostat.** Send a message to the broker to raise or lower the temperature setpoint. You do not need chip-tool or a Matter controller.
+- **Keep it secure.** The connection is encrypted with TLS. You can also use a username and password, and a client certificate if your broker requires one.
+- **Stay connected on its own.** The device connects to the broker after it joins your network. If Wi-Fi drops or the broker is not available, it reconnects automatically, waiting a little longer between each attempt.
+- **Stay safe.** The device accepts only a fixed list of thermostat values and commands. Anything else sent to it is ignored.
+
+### What HTTPS OTA can do
+
+OTA (over-the-air) means updating the device firmware without a cable. With HTTPS OTA, you can:
+
+- **Update from your own server.** The device downloads the new firmware from your web server, so you do not need a Matter controller to send the update.
+- **Update when you choose.** Start a download from the device shell with one command.
+- **Update on a schedule.** Give the device a web address, and it checks that address on its own at a regular interval (every 24 hours by default).
+- **Check progress or cancel.** See how far a download has got, or stop it at any time.
+- **Finish the job automatically.** When the download is complete, the device installs the new firmware and restarts. The new software version must be higher than the version already on the device.
+- **Keep it secure.** The download is encrypted with TLS. You can also use a username and password, and your own CA certificate.
+- **Work with normal Matter updates.** Only one update runs at a time. If a Matter update is already running, the HTTPS update does not start, and the other way around.
+
+### Before you start
+
+You need a Wi-Fi network, and on the same network:
+
+- An MQTT broker, such as Mosquitto, to use the MQTTS Bridge.
+- A web server that supports HTTPS and Range requests, to use HTTPS OTA.
+
 ## Supported Hardware and Application
 
 Matter Services currently works with the following hardware and application:
@@ -45,7 +74,12 @@ Leave the project open. Configure both services in the next section before build
 
 ### Configuration
 
-Before building, configure both services:
+Before building, configure both services. Each service takes its server details in one of two ways:
+
+- **Header values (use for development)** — set `SL_MATTER_ENABLE_MQTT_BRIDGE_DEFAULT_VALUES` or `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` to `1` and fill in the values before you build.
+- **Provisioning (use for production)** — leave the setting at `0` (default) and write the server details to the device with `provision.py`. The service reads them from persistent storage.
+
+See each guide for the details:
 
 - **[MQTTS Bridge](./mqtts-bridge/index.md)** — broker, TLS, and reconnect settings; then attribute reports and command inject
 - **[HTTPS OTA](./https-ota/index.md)** — OTA URL, TLS, and the `https-ota` shell; then the download and apply steps

@@ -6,6 +6,8 @@ Create the SiWx917 BRD4338A dual-stack thermostat project (`matter_wifi_soc_ther
 
 ## Description
 
+OTA (over-the-air) update lets a device receive new firmware without a cable. Matter already supports OTA through its own transfer protocol (BDX). HTTPS OTA adds a second way: the thermostat downloads the firmware image from your own web server over a secure TLS connection (the "S" in HTTPS). You can start a download from the device shell, or let the device check a server URL periodically. The server must support Range requests, so the image can be downloaded in parts.
+
 This topic describes how to configure and test vendor HTTPS OTA over HTTPS alongside Matter BDX. Use the `https-ota` Matter shell commands to start and manage HTTPS OTA.
 
 
@@ -19,7 +21,9 @@ TLS 1.3 is supported for the HTTPS client. This configuration uses FreeRTOS Heap
 - `chip-tool` or another commissioning tool
 - Serial terminal attached to the device console (Matter shell)
 
-Edit the following headers before you [build and flash](../index.md#build-and-flash). Configure the HTTPS OTA settings for your LAN server, then continue to [How to Test](#how-to-test).
+## Build Configuration
+
+Set up Wi-Fi and the OTA server details below before you [build and flash](../index.md#build-and-flash). Configure the HTTPS OTA settings for your LAN server, then continue to [How to Test](#how-to-test).
 
 ### Wi-Fi / IPv4 (`slc/config/sl_matter_wifi_config.h`)
 
@@ -31,9 +35,20 @@ Edit the following headers before you [build and flash](../index.md#build-and-fl
 
 
 
-### HTTPS OTA (`slc/config/sl_matter_https_ota_config.h`)
+### OTA server details: header or provisioning
 
-Update these definitions to match your HTTPS OTA server. The dual-stack thermostat project includes `matter_https_ota`. The URL host can be a DNS name or an IPv4 address; IPv6 URL hosts are not supported. Use this format: `https://host[:port]/path`.
+The downloader needs the OTA URL and, optionally, credentials and a CA certificate. The `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` setting in `slc/config/sl_matter_https_ota_config.h` decides where they come from:
+
+| Value         | Where the OTA server details come from                                                                                                                                                              | Use it when                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `0` (default) | Persistent storage on the device only. The values in the header are ignored, so you must [provision them](#option-2-provision-the-values-on-the-device-production) to use a periodic URL, credentials, or a CA. | **Use for production.** You want to change the server without rebuilding, or keep credentials out of the firmware. |
+| `1`           | The values in the header are compiled in ([Option 1](#option-1-set-the-values-in-the-header-development)). Storage is still checked first, and a header value is used only if that setting was not provisioned. | **Use for development.** You want a fixed build that works on any board without provisioning. |
+
+### Option 1: Set the values in the header (development)
+
+Use this option for development. Do not use it for production, because the OTA URL and credentials are compiled into the firmware image.
+
+Set `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` to `1`, then update these definitions in `slc/config/sl_matter_https_ota_config.h` to match your HTTPS OTA server. The dual-stack thermostat project includes `matter_https_ota`. The URL host can be a DNS name or an IPv4 address; IPv6 URL hosts are not supported. Use this format: `https://host[:port]/path`. Every symbol below except `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` is applied only when the flag is `1`.
 
 
 | Symbol                                 | Default (source)                         | Set to                                                                     | Description                                                                                            |
@@ -49,6 +64,7 @@ Update these definitions to match your HTTPS OTA server. The dual-stack thermost
 Example filled values (replace with your LAN):
 
 ```c
+#define SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES 1
 #define SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT OTA_PERIODIC_TIMEOUT
 #define SL_MATTER_HTTPS_OTA_DEFAULT_URL "https://192.168.50.145:8443/image.ota"
 #define SL_MATTER_HTTP_TLS_HOSTNAME "example.com"
@@ -57,6 +73,74 @@ Example filled values (replace with your LAN):
     "...\n" \
     "-----END CERTIFICATE-----\n"
 ```
+
+### Option 2: Provision the values on the device (production)
+
+Use this option for production.
+
+Leave `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` at `0`. Write the OTA server details to the device with `provision.py`. The downloader reads them from persistent storage when it starts, and the provisioned URL becomes the periodic check URL. For the tool itself, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/).
+
+Run the commands from the `provision` folder of the Matter extension. `provision.py` needs Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning. Because `provision.py` loads the Generator Firmware (`si917_core.rps`) onto the board, flash your application image after provisioning, or pass it with `-pf`.
+
+| Parameter          | Short | Replaces header symbol              | Description                                                       |
+| ------------------ | ----- | ----------------------------------- | ----------------------------------------------------------------- |
+| `--https_ota_url`  | `-hu` | `SL_MATTER_HTTPS_OTA_DEFAULT_URL`   | OTA image URL, `https://host[:port]/path` (up to 256 characters). |
+| `--https_username` | `-hn` | `SL_MATTER_HTTP_CLIENT_USERNAME`    | HTTP basic-auth username. Optional.                               |
+| `--https_password` | `-hp` | `SL_MATTER_HTTP_CLIENT_PASSWORD`    | HTTP basic-auth password. Optional.                               |
+| `--https_root_ca`  | `-hr` | `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` | Path to the CA certificate file that signed the server cert.      |
+
+`SL_MATTER_HTTP_TLS_HOSTNAME` cannot be provisioned, and `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` always comes from the header. The TLS hostname is taken from the host in the OTA URL, so the provisioned URL host must match the server certificate. If no CA is provisioned, the CA already at the default NWP certificate index is used.
+
+The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`-bz`) sets the maximum size of one argument.
+
+1. Write the OTA URL and credentials:
+
+   ```bash
+   python3 ./provision.py write \
+     --https_ota_url "https://example.com/image.ota" \
+     --https_username "<username>" \
+     --https_password "<password>" \
+     --buffer_size 1024 \
+     --params ./https-parameters.yaml \
+     --device si917 \
+     -gf ./images/si917_core.rps
+   ```
+
+2. Read the values back to check them:
+
+   ```bash
+   python3 ./provision.py read \
+     https_ota_url,https_username,https_password \
+     --buffer_size 1024 \
+     --params ./https-parameters.yaml \
+     --device si917 \
+     -gf ./images/si917_core.rps
+   ```
+
+3. Write the CA certificate. Certificates are larger, so use a bigger buffer:
+
+   ```bash
+   python3 ./provision.py write \
+     --https_root_ca ./certs/ca.crt \
+     --buffer_size 2048 \
+     --params ./https-parameters.yaml \
+     --device si917 \
+     -gf ./images/si917_core.rps
+   ```
+
+4. Read the CA certificate back. The tool saves it to the path you give, so compare that file with `./certs/ca.crt`:
+
+   ```bash
+   python3 ./provision.py read \
+     https_root_ca \
+     --https_root_ca ./certs/ca_readback.crt \
+     --buffer_size 2048 \
+     --params ./https-parameters.yaml \
+     --device si917 \
+     -gf ./images/si917_core.rps
+   ```
+
+> **Note:** `--buffer_size` has a hard limit of 4096 bytes, so a single provisioning command cannot carry more than that. When you provision a certificate, it is recommended to provision it on its own (step 3), separate from the URL and credentials (step 1), instead of combining them in one command.
 
 HTTPS in this project is vendor OTA via `VendorOTARequestor` / `HttpsDownloader`. This build does not include a separate HTTPS PUT/GET/POST demo or a `certs/cacert.h` path.
 
@@ -96,7 +180,7 @@ Usage: https-ota <url|abort|default|status>
 2. Place the OTA file on the server.
 3. Start an HTTPS server that supports Range requests.
 4. Note the URL, including the host, port, and path. Use this format: `https://<url>:<port>/<path-to-ota-file>.ota`.
-5. Ensure `SL_MATTER_HTTP_TLS_HOSTNAME` / `SL_MATTER_HTTP_TLS_CA_CERTIFICATE` match the server certificate, or leave the CA certificate empty to use the default NWP index.
+5. Ensure the TLS hostname and CA certificate (set in the header or provisioned) match the server certificate, or leave the CA certificate empty to use the default NWP index.
 
 
 
