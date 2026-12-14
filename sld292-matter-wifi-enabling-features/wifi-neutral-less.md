@@ -30,6 +30,17 @@ In Matter terminology, a *Switch* device type sends commands to control another 
 > - A switch controlling a wall outlet: **Outlet**
 
 
+## Limitations
+
+Consider the following limitations when designing a Matter over Wi-Fi neutral-less switch:
+
+- **Wi-Fi standards**: 802.11b-only access points are not supported. Neutral-less switching requires data rates of 6 Mbps or higher.
+- **Security**: Only WPA2-Personal and WPA3-Personal are supported. WPA3-Enterprise is not supported.
+- **Radio hardware**: The current power figures are based on the SiWx917 radio board. Other radio modules may need retuning to meet the 30 mA / 250 ms off-state limit.
+- **Signal strength**: Operation at RSSI below approximately −85 dBm is not guaranteed.
+- **Temperature**: At elevated temperatures, power-limit compliance may degrade, and power budget failures may occur.
+- **RF environment**: In hostile RF conditions, such as dense networks or high interference, rare cases may still exceed a 30 mA average over a 250 ms window.
+
 ## Building with Simplicity Studio
 
 To build a Matter over Wi-Fi Neutral-less Switch application in Simplicity Studio:
