@@ -8,12 +8,6 @@ Create the reference application project in Simplicity Studio before changing th
 
 Configure Wi-Fi and the OTA server details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
 
-### Wi-Fi / IPv4 (`config/sl_matter_wifi_config.h`)
-
-| Symbol                           | Example | Description                                                                                                                                      |
-| -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CHIP_DEVICE_CONFIG_ENABLE_IPV4` | `1`     | Enables IPv4 on the TCP/IP stack. Set to `1` when the OTA URL uses IPv4. Defaults to `0`. The generated BRD4338A dual-stack project under `out/` sets this to `1`. |
-
 ### Provisioning (Primary)
 
 Provisioning is the primary configuration method and is intended for production. For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
