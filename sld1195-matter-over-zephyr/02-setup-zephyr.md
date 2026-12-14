@@ -13,27 +13,23 @@ cd ~/workspace
 source .venv/bin/activate
 ```
 
-## Install Generate-Ninja (GN)
+## Install Build Prerequisites
 
-Zephyr uses CMake, while the Matter module uses GN to generate Ninja build files. Make sure GN is available in your `PATH`.
+The following dependencies are required to build and flash a Silicon Labs Zephyr Matter project. Make sure each tool is available in your `PATH`:
 
-Download a [prebuilt GN binary](https://chrome-infra-packages.appspot.com/p/gn/gn) for your host, or build GN from source. For example, on Linux:
+- [ccache](https://ccache.dev/)
+- [CMake](https://cmake.org/)
+- [Ninja](https://ninja-build.org/)
+- [Simplicity Commander](https://www.silabs.com/software-and-tools/simplicity-studio/simplicity-commander)
+- [Generate-Ninja](https://gn.googlesource.com/gn/)
+  - Install version 2255 (git revision `97b68a0bb62b7528bc3491c7949d6804223c2b82`):
+    - [windows-amd64](https://chrome-infra-packages.appspot.com/p/gn/gn/windows-amd64/+/M5OMdwdM_WZF_qMaGzvG8N4XGsyYE2iwrkfSndYS33EC)
+    - [mac-arm64](https://chrome-infra-packages.appspot.com/p/gn/gn/mac-arm64/+/dT9rRoEhgNxHdbZdkWjBPA9Ly2zymLeVcj8WFYM-7VoC)
+    - [mac-amd64](https://chrome-infra-packages.appspot.com/p/gn/gn/mac-amd64/+/Iq7Simx6mRrSf2Gd0mvhi4f9fcqrCEqerF5P-sg6NMsC)
+    - [linux-amd64](https://chrome-infra-packages.appspot.com/p/gn/gn/linux-amd64/+/NE_8G-C-1QSR3Fzth11KzRynkGGK71LSQjiCBQaD6hoC)
+    - [linux-arm64](https://chrome-infra-packages.appspot.com/p/gn/gn/linux-arm64/+/ShRYxFU6DWjF7ObSChtB73LSc9Fln0SDTuZFzHioFGwC)
 
-```sh
-git clone https://gn.googlesource.com/gn ~/gn
-cd ~/gn
-python3 build/gen.py
-ninja -C out gn
-mkdir -p ~/.local/bin
-install -m 755 out/gn ~/.local/bin/gn
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Verify that GN is available:
-
-```sh
-gn --version
-```
+`CMake`, `Ninja`, and `ccache` may also be installed through your system's package manager (for example, `winget` or `choco` on Windows, Homebrew on macOS, or `apt`/`dnf` on Linux). Install Simplicity Commander and GN using the links above.
 
 ## Add Matter to the Workspace
 
@@ -44,10 +40,11 @@ cd ~/workspace
 west config manifest.path
 ```
 
-In `~/workspace/zephyr-silabs/west.yml`, add `self.import` under `manifest` to import the `submanifests` directory:
+In `~/workspace/zephyr-silabs/west.yml`, add `self.import` under the existing `manifest:` key to import the `submanifests` directory:
 
 ```yaml
 manifest:
+  # ... existing manifest settings ...
   self:
     import: submanifests
 ```
