@@ -2,7 +2,7 @@
 
 This page explains how to enable Energy Mode 4 (EM4) on Matter over Thread Long Idle Time (LIT) Intermittently Connected Devices (ICDs).
 
-EM4 applies to Matter over Thread only. It does not apply to Matter over Wi-Fi.
+EM4 applies to Matter over Thread only. It does not apply to Matter over Wi-Fi. EM4 is validated only on the Multi Sensor example.
 
 ## Overview
 
@@ -19,9 +19,9 @@ The device enters EM4 only when both of the following are true:
 - The ICD is operating as a LIT ICD.
 - The expected idle time is at least 90 percent of the ICD Idle Mode Duration.
 
-A device stays in Short Idle Time until a controller registers as an ICD client. Commission the device with ICD registration so it can operate as a LIT ICD. See [Matter Intermittently Connected Devices (ICD)](/matter/{build-docspace-version}/matter-overview-guides/matter-icd).
+A device stays in Short Idle Time until a controller registers as an ICD client. Commission the device with ICD registration so it can operate as a LIT ICD. See [Matter ICD](/matter/{build-docspace-version}/matter-overview-guides/matter-icd).
 
-For a LIT device, set the Thread slow-poll interval to the idle duration. In `sl_matter_icd_config.h`, `SL_TRANSPORT_IDLE_INTERVAL` is in milliseconds and `SL_IDLE_MODE_DURATION_S` is in seconds, so the slow-poll interval must equal the idle duration times 1000. A shorter poll keeps the radio waking and the device does not enter EM4. Recommended LIT values are in [Long Idle ICDs](/matter/{build-docspace-version}/matter-overview-guides/matter-icd#long-idle-icds).
+For a LIT device, set the Thread slow-poll interval to the idle duration. In `sl_matter_icd_config.h`, the slow-poll interval is in milliseconds and the idle duration is in seconds. In other words, set `SL_TRANSPORT_IDLE_INTERVAL` equal to `SL_IDLE_MODE_DURATION_S` times 1000. A shorter poll keeps the radio waking and the device does not enter EM4. Recommended LIT values are in [Long Idle ICDs](/matter/{build-docspace-version}/matter-overview-guides/matter-icd#long-idle-icds).
 
 ## Wake-up
 
@@ -30,20 +30,20 @@ The device can leave EM4 in either of these ways:
 - The backup real-time counter (BURTC) compare timer expires at the end of the scheduled idle interval.
 - You press Button 0, when the project includes that button.
 
-Either wake source reboots the device.
+Any EM4 wake source causes the device to reboot.
 
 If you remove button support to save power, Button 0 can no longer wake the device. The BURTC timer still wakes it.
 
 ## Enable EM4
 
-Use a Matter over Thread ICD application, such as the Light Switch, Lock, or Multi Sensor example.
+EM4 is validated only on the Multi Sensor example over Matter over Thread. Other sample applications have not been tested with EM4.
 
 1. Create or open the Matter over Thread project in Simplicity Studio.
 2. Install **Ultra Low Power Mode** (`matter_em4`). In the Software Components tab, find it under **Matter → Platform → Low-power**. This component enables EM4 sleep and requires ICD support and **Low Power Mode** (`matter_platform_low_power`), which removes the shell, display, and UART logging. See [Power Saving Components](/matter/{build-docspace-version}/matter-overview-guides/matter-icd#power-saving-components).
 3. Configure the project as a LIT ICD, including an idle duration long enough for the device to reach the EM4 threshold. See [Long Idle ICDs](/matter/{build-docspace-version}/matter-overview-guides/matter-icd#long-idle-icds).
 4. Build the project and flash the image.
 
-An active debug session can keep the device from entering EM4. Disconnect the debugger before you measure sleep current. Start the Energy Profiler capture from Energy Profiler itself.
+An active debug session can keep the device from entering EM4. Disconnect the debugger before you measure sleep current. Start the Energy Profiler capture from Energy Profiler itself; see [Using Simplicity Studio's Energy Profiler with Matter](/matter/{build-docspace-version}/matter-references/matter-ep).
 
 ## Bootloader and OTA considerations
 
