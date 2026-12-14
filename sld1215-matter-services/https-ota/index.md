@@ -54,5 +54,3 @@ Usage: https-ota <url|abort|default|status>
   default <url>   Set periodic check URL (RAM only, lost on reboot)
   status          Show state / progress / last result
 ```
-
-HTTPS in this project is vendor OTA through `VendorOTARequestor` and `HttpsDownloader`. This build does not include a separate HTTPS PUT/GET/POST demo or a `certs/cacert.h` path.
