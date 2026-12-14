@@ -21,8 +21,7 @@ The HTTPS client supports TLS 1.3. This configuration uses FreeRTOS Heap3. Both 
 
 ## Supported Hardware and Software
 
-- **Board** — SiWx917 BRD4338A
-- **Reference application** — See [Matter Services](../index.md#prerequisites)
+- **Board and Reference application** — See [Matter Services - Prerequisites](../index.md#prerequisites)
 - **Network** — Wi-Fi access point with a local HTTPS server that supports Range requests, on the same LAN as the board
 - **Tools** — `chip-tool` or another commissioning tool, and a serial terminal attached to the device console (Matter shell)
 

@@ -10,9 +10,9 @@ Configure Wi-Fi and the OTA server details below before the [build and flash](..
 
 ### Provisioning (Primary)
 
-Provisioning is the primary configuration method and is intended for production. For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
+Provisioning is the primary configuration method and is intended for production. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/). For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
 
-Leave `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` at `0` and write the OTA server details to the device with `provision.py`. The downloader reads them from persistent storage at startup, and the provisioned URL becomes the periodic check URL. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/).
+Write the OTA server details to the device with `provision.py`. The downloader reads them from persistent storage at startup, and the provisioned URL becomes the periodic check URL. 
 
 Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning. Because `provision.py` loads the Generator Firmware (`si917_core.rps`) onto the board, flash the application image after provisioning, or pass it with `-pf`.
 

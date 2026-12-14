@@ -10,9 +10,9 @@ Configure the broker details below before the [build and flash](../index.md) ste
 
 ### Provisioning
 
-Provisioning is the primary configuration method and is intended for production. For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
+Provisioning is the primary configuration method and is intended for production. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/). For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
 
-Leave `SL_MATTER_ENABLE_MQTT_BRIDGE_DEFAULT_VALUES` at `0` and write the broker details to the device with `provision.py`. MQTT Services reads them from persistent storage at startup. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/).
+Write the broker details to the device with `provision.py`. MQTT Services reads them from persistent storage at startup. 
 
 Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning. Because `provision.py` loads the Generator Firmware (`si917_core.rps`) onto the board, flash the application image after provisioning, or pass it with `-pf`.
 

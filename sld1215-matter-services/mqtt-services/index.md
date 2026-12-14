@@ -26,8 +26,7 @@ MQTT Services uses TLS 1.2 and FreeRTOS Heap3. Both Matter Services features mus
 
 ## Supported Hardware and Software
 
-- **Board** — SiWx917 BRD4338A
-- **Reference application** — See [Matter Services](../index.md#prerequisites)
+- **Board and Reference application** — See [Matter Services - Prerequisites](../index.md#prerequisites)
 - **Network** — Wi-Fi access point with an MQTT broker, such as Mosquitto, on the same LAN as the board
 - **Tools** — `chip-tool` or another commissioning tool, and an MQTT client such as `mosquitto_pub`
 
