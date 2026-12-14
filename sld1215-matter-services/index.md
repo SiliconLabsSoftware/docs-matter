@@ -39,9 +39,12 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
   ![Configure project](./images/configure-project.png)
 5. Select **Finish** to create the project.
   ![Project created](./images/project-created.png)
-6. If generation fails, force generate the project.
-  ![Force generate](./images/force-generate.png)
-7. After generation succeeds, select **Open in VS Code**.
+
+   > **Note:** If project generation fails, force generate the project.
+   >
+   > ![Force generate](./images/force-generate.png)
+
+6. After generation succeeds, select **Open in VS Code**.
 
 
 
@@ -59,10 +62,15 @@ Each feature requires server details: the MQTT broker for MQTT Services, and the
 When the server details are provisioned, flash the application image after provisioning, because `provision.py` loads the Generator Firmware onto the board.
 
 1. In VS Code, select the build icon next to the project name.
+
   ![Open in VS Code and build](./images/open-vscode-build.png)
+
 2. After the build completes, check the VS Code terminal for logs similar to the following image.
+
   ![Build success logs](./images/build-success-logs.png)
+
 3. If the device is connected to the workstation, select the flash icon next to the project name in Studio, or use Commander to flash the image.
+
   ![Flash device](./images/flash-device.png)
 
 
