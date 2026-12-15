@@ -43,7 +43,7 @@ The `https-ota url` command replies when the work is queued. Download progress a
 | ------------------------- | ---------------------------------------------------------------------------------------------- |
 | `https-ota url <url>`     | Queues a one-shot vendor HTTPS OTA request on the application or system layer. Does not write to NVM. |
 | `https-ota abort`         | Cancels an in-progress HTTPS OTA request.                                                      |
-| `https-ota default <url>` | Sets the periodic check URL in RAM. The URL is lost on reboot.                                 |
+| `https-ota default <url>` | Overrides the periodic check URL in RAM for the current boot only. It does not modify the provisioned URL in persistent storage, which is loaded again after a reboot. |
 | `https-ota status`        | Prints the state, offset, downloaded amount, percentage, and last result.                      |
 
 ```text

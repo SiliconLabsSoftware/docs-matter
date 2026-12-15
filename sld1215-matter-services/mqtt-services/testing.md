@@ -8,10 +8,10 @@ This procedure uses the Thermostat reference application. The following endpoint
 
 | Direction        | Path IDs                                                                                                | Topic                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Attribute report | LocalTemperature `0`, OccupiedCoolingSetpoint `0x11`, OccupiedHeatingSetpoint `0x12`, SystemMode `0x1C` | `matter/v1/{nodeId}/ep/1/cluster/201/attr/{attrId}` |
-| Command inject   | SetpointRaiseLower `0`                                                                                  | `matter/v1/{nodeId}/ep/1/cluster/201/cmd/0`         |
+| Attribute report | LocalTemperature `0`, OccupiedCoolingSetpoint `0x11`, OccupiedHeatingSetpoint `0x12`, SystemMode `0x1C` | `matterv1/{nodeId}/1/201/attr/{attrId}`             |
+| Command inject   | SetpointRaiseLower `0`                                                                                  | `matterv1/{nodeId}/1/201/cmd/0`                   |
 
-`{attrId}` is `0`, `11`, `12`, or `1C`. The `SetpointRaiseLower` command takes `mode` (enum, decimal) and `amount` (int8) arguments.
+`{attrId}` is `0`, `11`, `12`, or `1C`. The `SetpointRaiseLower` command takes `mode` (enum, decimal: `0` heat, `1` cool, `2` both) and `amount` (int8) arguments.
 
 Required tools:
 
@@ -45,9 +45,9 @@ After Connect, the console shows MQTT initialization, the fabric NodeId, and the
 ```text
 [0000:00:10.308][info][SVR] [MQTT-BRIDGE] Init (mqtt connected=1)
 [0000:00:10.308][info][SVR] [MQTT-BRIDGE] MQTT device id ready: 0x000000000000002A
-[0000:00:10.309][info][SVR] [MQTT-BRIDGE] subscribed command subscription nodeId=0x000000000000002A topic=matter/v1/2A/ep/+/cluster/+/cmd/+
+[0000:00:10.309][info][SVR] [MQTT-BRIDGE] subscribed command subscription nodeId=0x000000000000002A topic=matterv1/2A/+/+/cmd/+
 ...
-[0000:01:04.314][info][SVR] [MQTT-BRIDGE] attribute publish #1 topic=matter/v1/2A/ep/1/cluster/201/attr/0 payload={"value":"2400"}
+[0000:01:04.314][info][SVR] [MQTT-BRIDGE] attribute publish #1 topic=matterv1/2A/1/201/attr/0 payload={"value":"2400"}
 ```
 
 ## 3. Publish SetpointRaiseLower
@@ -56,15 +56,15 @@ Publish to the concrete command topic. NodeId `0x000000000000002A` is topic node
 
 ```bash
 mosquitto_pub -h example.com -p 8883 --cafile ./certs/ca.crt -i external_publisher -q 0 \
-  -t "matter/v1/2A/ep/1/cluster/201/cmd/0" \
-  -m '{"args":{"mode":"2","amount":"1"}}'
+  -t "matterv1/2A/1/201/cmd/0" \
+  -m '{"args":{"mode":"1","amount":"1"}}'
 ```
 
 Note: Do not send pretty-printed JSON. A payload with spaces or newlines is rejected.
 
 ## 4. Verify the Command with chip-tool
 
-`mode` `2` is Both and `amount` `1` is `+0.1°C`. Setpoint attributes are in `0.01°C`, so the occupied cooling setpoint written as `2500` becomes `2510`.
+`mode` `1` selects the cooling setpoint and `amount` `1` is `+0.1°C`. Setpoint attributes are in `0.01°C`, so the occupied cooling setpoint written as `2500` becomes `2510`. Using a single-setpoint mode keeps the result unambiguous, because mode `2` (both) updates the cooling and heating setpoints together.
 
 ```bash
 chip-tool thermostat read occupied-cooling-setpoint 1 1

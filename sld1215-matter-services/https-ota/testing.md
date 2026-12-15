@@ -28,7 +28,7 @@ chip-tool pairing ble-wifi 1 <SSID> <PSK> 20202021 3840
 # Expect successful commissioning in chip-tool log
 ```
 
-Commissioning brings Wi-Fi up. HTTPS OTA starts from `VendorOTARequestor` once connectivity is established.
+Commissioning brings Wi-Fi up, and the HTTPS OTA client initializes once connectivity is established. A download does not start automatically. Request it from the Matter shell, as described in [Start a One-Shot Download](#4-start-a-one-shot-download).
 
 ## 3. Confirm the HTTPS Client Is Ready
 
@@ -106,13 +106,15 @@ After the soft reset, verify the updated software version:
 
 ## 6. Set a Periodic URL or Abort a Download
 
-To set the periodic check URL in RAM, run:
+To override the periodic check URL for the current boot, run:
 
 ```text
 matterCli> https-ota default <url>
 ```
 
 For example: `https-ota default https://otaserver.com:8443/image.ota`
+
+This command does not change the provisioned URL in persistent storage. After a reboot, the provisioned URL is used again.
 
 To cancel an in-progress download, run:
 

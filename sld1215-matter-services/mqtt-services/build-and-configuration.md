@@ -123,7 +123,27 @@ With the default `0`, the compile-time broker values below are ignored. `SL_MATT
 | `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF`  | `5`                                                               | Maximum backoff shift. Caps `retryCount` in `(1 << retryCount)`. Maximum delay = `interval * (1 << max)`, up to 32x the base interval by default.   |
 
 
-For a LAN broker over IPv4, also set `CHIP_DEVICE_CONFIG_ENABLE_IPV4` to `1` in `config/sl_matter_wifi_config.h`.
+Example values (replace with the LAN settings):
+
+```c
+#define SL_MATTER_ENABLE_MQTT_BRIDGE_DEFAULT_VALUES 1
+#define SL_MATTER_MQTT_BROKER_ENDPOINT "192.168.50.145"
+#define SL_MATTER_MQTT_BROKER_PORT 8883
+#define SL_MATTER_MQTT_TLS_ENABLED 1
+#define SL_MATTER_MQTT_TLS_HOSTNAME "example.com"
+#define SL_MATTER_MQTT_TLS_CA_CERTIFICATE \
+    "-----BEGIN CERTIFICATE-----\n" \
+    "...\n" \
+    "-----END CERTIFICATE-----\n"
+#define SL_MATTER_MQTT_TLS_CLIENT_KEY ""
+#define SL_MATTER_MQTT_TLS_CLIENT_CERTIFICATE ""
+#define SL_MATTER_MQTT_CLIENT_ID "matter-mqtt-client"
+#define SL_MATTER_MQTT_CLIENT_PORT 5003
+#define SL_MATTER_MQTT_CLIENT_USERNAME ""
+#define SL_MATTER_MQTT_CLIENT_PASSWORD ""
+#define SL_MATTER_MQTT_RECONNECT_INTERVAL_MS 5000
+#define SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF 5
+```
 
 TLS credential macros are PEM string literals with `\n` at the end of each line. In a header, a multi-line certificate is written as one string literal split across lines with a trailing `\`. Leave `""` to skip a credential.
 
@@ -141,8 +161,3 @@ For Thermostat cluster `0x0201` it includes:
 The same registry can also expose OnOff, Door Lock (attributes only), and Window Covering entries when those clusters are enabled in the application. Unsupported paths are ignored (fail closed).
 
 To change which attributes or commands are published or injected for a product, update the static tables in that registry under the matching `ZCL_USING_*_CLUSTER_SERVER` guards, then rebuild.
-
-## Build, Flash, and Test
-
-1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
-2. Test MQTT Services. See [Testing](./testing.md).

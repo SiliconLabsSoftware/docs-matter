@@ -29,7 +29,7 @@ MQTT Services uses TLS 1.2 and FreeRTOS Heap3. For this reference application, c
 MQTT command injection is not authorized by the Matter fabric Access Control cluster. Protect the control path with:
 
 - TLS to the broker, with a CA that verifies the broker certificate in production
-- Broker access control limited to this device's `matter/v1/{nodeId}/...` topics
+- Broker access control limited to this device's `matterv1/{nodeId}/...` topics
 - The product allow-list on the device
 
 Leaving `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` empty skips server certificate verification. Use that only for development.
@@ -42,7 +42,7 @@ Leaving `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` empty skips server certificate verif
 
 ## Documentation
 
-1. [Build and Configuration](./build-and-configuration.md) — Broker details, TLS settings, and IPv4.
+1. [Build and Configuration](./build-and-configuration.md) — Broker details, TLS settings, and provisioning.
 2. [Testing](./testing.md) — Commissioning, attribute reports, command injection, and verification with `chip-tool`.
 
 Before configuring MQTT Services, create the project by following the [Matter Services](../index.md) build guide.
@@ -54,7 +54,7 @@ The service lifecycle is owned by `BaseApplication`, not by an application task.
 1. After commissioning completes, or on `kWiFiConnectivityChange` with `kConnectivity_Established` while provisioned, `BaseApplication::OnPlatformEvent` calls `MatterMqttClient::Init()`.
 2. The `MatterMqttClient` Init and Connect sequence runs Connect from `OnInitDone`. On Connect success, the MQTT layer initializes and subscribes to one wildcard command topic.
 3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the MQTT layer shuts down.
-4. If the connection fails while Wi-Fi remains available, the client retries using the configured backoff settings.
+4. If the initial connection fails, or the connection to the broker drops (connection timeout), the MQTT layer shuts down and the client schedules a reconnect with exponential backoff, using the configured reconnect settings. Reconnect attempts are skipped while Wi-Fi is down.
 5. Writes to allowed attributes publish MQTT reports. Inbound commands on the wildcard topic are checked for a valid topic format and filtered before they are injected as Matter commands.
 
 Event types are defined in `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start and stop are registered through `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
@@ -67,13 +67,23 @@ Event types are defined in `third_party/matter_sdk/src/include/platform/CHIPDevi
 
 These log lines mark when MQTT initialization starts. Attribute reports and command injection are handled by `MatterMqttBridge` after Connect succeeds.
 
+Example log output after Connect succeeds, showing MQTT initialization, the fabric NodeId, the command subscription, and an attribute report:
+
+```text
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] Init (mqtt connected=1)
+[0000:00:10.308][info][SVR] [MQTT-BRIDGE] MQTT device id ready: 0x000000000000002A
+[0000:00:10.309][info][SVR] [MQTT-BRIDGE] subscribed command subscription nodeId=0x000000000000002A topic=matterv1/2A/+/+/cmd/+
+...
+[0000:01:04.314][info][SVR] [MQTT-BRIDGE] attribute publish #1 topic=matterv1/2A/1/201/attr/0 payload={"value":"2400"}
+```
+
 ## Topics and Payloads
 
 The v1 cloud contract uses uppercase hexadecimal endpoint, cluster, attribute, and command IDs. IDs have no `0x` prefix and no leading zeros. For example, fabric NodeId `0x000000000000002A` is topic node `2A`, and thermostat cluster `0x0201` is topic segment `201`.
 
 After Connect, the service opens one command subscription:
 
-- **Subscription topic** — `matter/v1/{nodeId}/ep/+/cluster/+/cmd/+`. Each `+` matches one topic level (endpoint, cluster, or command).
+- **Subscription topic** — `matterv1/{nodeId}/+/+/cmd/+`. The three `+` wildcards match the endpoint, cluster, and command ID levels.
 - **Endpoint filtering** — Root endpoint `0` is rejected by `IsEndpointAllowed`. Any other endpoint must be configured and enabled, and the cluster command must pass the filter, before it is invoked.
 - **Command dispatch** — Filtered inbound commands are dispatched into Matter invoke.
 
@@ -81,8 +91,8 @@ Topic formats:
 
 | Direction        | Topic                                                                  |
 | ---------------- | ---------------------------------------------------------------------- |
-| Attribute report | `matter/v1/{nodeId}/ep/{endpoint}/cluster/{clusterId}/attr/{attrId}`   |
-| Command inject   | `matter/v1/{nodeId}/ep/{endpoint}/cluster/{clusterId}/cmd/{commandId}` |
+| Attribute report | `matterv1/{nodeId}/{endpoint}/{clusterId}/attr/{attributeId}`          |
+| Command inject   | `matterv1/{nodeId}/{endpoint}/{clusterId}/cmd/{commandId}`             |
 
 Attribute report payload (example):
 
@@ -98,7 +108,7 @@ Command payload (strict JSON, no whitespace, string values only):
 
 Command arguments are passed as string values under `args` and map to the fields of the target command. Empty arguments use `{}`.
 
-The decoder rejects whitespace and pretty-printed JSON. Use a single-line payload such as `{"args":{"mode":"2","amount":"1"}}`, not a multi-line formatted object.
+The decoder rejects whitespace and pretty-printed JSON. Use a single-line payload such as `{"args":{"mode":"1","amount":"1"}}`, not a multi-line formatted object.
 
 Limits from the implementation contract include a maximum topic length of 160 bytes and a maximum payload length of 256 bytes.
 

@@ -115,11 +115,21 @@ The URL host can be a DNS name or an IPv4 address (IPv6 is not supported), in th
 | `SL_MATTER_HTTP_CLIENT_USERNAME`       | `""`                                                                 | Optional HTTP basic-auth username. Leave empty if unused.                                                                                           |
 | `SL_MATTER_HTTP_CLIENT_PASSWORD`       | `""`                                                                 | Optional HTTP basic-auth password. Leave empty if unused.                                                                                           |
 
+Example values (replace with the LAN settings):
+
+```c
+#define SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES 1
+#define SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT OTA_PERIODIC_TIMEOUT
+#define SL_MATTER_HTTPS_OTA_DEFAULT_URL "https://192.168.50.145:8443/image.ota"
+#define SL_MATTER_HTTP_TLS_HOSTNAME "example.com"
+#define SL_MATTER_HTTP_TLS_CA_CERTIFICATE \
+    "-----BEGIN CERTIFICATE-----\n" \
+    "...\n" \
+    "-----END CERTIFICATE-----\n"
+#define SL_MATTER_HTTP_CLIENT_USERNAME ""
+#define SL_MATTER_HTTP_CLIENT_PASSWORD ""
+```
+
 TLS credential macros are PEM string literals with `\n` at the end of each line. In a header, a multi-line certificate is written as one string literal split across lines with a trailing `\`. Leave `""` to skip a credential.
 
 For manufacturing flows that store credentials outside the firmware image, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/).
-
-## Build, Flash, and Test
-
-1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
-2. Test HTTPS OTA. See [Testing](./testing.md).
