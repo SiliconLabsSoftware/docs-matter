@@ -60,7 +60,12 @@ Or flash the RPS image with Simplicity Commander:
 commander flash build/all-devices-app/zephyr/zephyr.rps
 ```
 
-By default, flash the unsigned `zephyr.rps` image. If the application must use a signed image, set `CONFIG_SIWX91X_SIGN_KEY` (path to a PEM private key) or `CONFIG_SIWX91X_MIC_KEY` (AES MIC integrity key) in the application configuration. The build then produces `zephyr.signed.rps`; flash that file instead of `zephyr.rps`.
+By default, flash the unsigned `zephyr.rps` image. If the board must boot a protected image, set one of these in the application configuration:
+
+- `CONFIG_SIWX91X_SIGN_KEY`: path to a PEM private key. The build signs the firmware with that key.
+- `CONFIG_SIWX91X_MIC_KEY`: 32 hexadecimal digits (an AES-256 key). The build protects the firmware with an AES CBC-MAC integrity check instead of a CRC.
+
+Either setting makes the build produce `zephyr.signed.rps`. Flash that file instead of `zephyr.rps`.
 
 ## Select Device Types
 
