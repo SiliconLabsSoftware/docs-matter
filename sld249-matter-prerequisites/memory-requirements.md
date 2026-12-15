@@ -2,7 +2,7 @@
 
 Hardware that runs Matter protocol applications must provide enough flash and RAM for the Matter stack, network stacks, and the application. On Silicon Labs platforms, memory availability and partitioning also depend on the device family and on how shared resources are allocated between the application processor and the network processor.
 
-This page summarizes **application Flash and RAM footprints** for Silicon Labs Matter over Wi-Fi SoC example applications on SiWx917. For board and kit selection, see [Matter Hardware Requirements](./hardware-requirements.md). For reducing image size, see [Code Size Savings](/matter/{build-docspace-version}/matter-overview-guides/code-size-savings).
+This page summarizes **application Flash and RAM footprints** for Silicon Labs Matter over Wi-Fi SoC example applications on SiWx917. For board and kit selection, see [Matter Hardware Requirements](./hardware-requirements.md).
 
 ## SiWx917 Platform Memory Map
 
