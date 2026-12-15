@@ -14,7 +14,7 @@ Provisioning is the primary configuration method and is intended for production.
 
 Write the broker details to the device with `provision.py`. MQTT Services reads them from persistent storage at startup. 
 
-Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning. Because `provision.py` loads the Generator Firmware (`si917_core.rps`) onto the board, flash the application image after provisioning, or pass it with `-pf`.
+Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning.
 
 
 | Parameter               | Short | Description                                                  |
@@ -44,8 +44,7 @@ The parameter definitions are in `mqtt-parameters.yaml`, and `--buffer_size` (`-
      --mqtt_password "<password>" \
      --buffer_size 1024 \
      --params ./mqtt-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
   ```
 2. Read the values back to verify them:
   ```bash
@@ -53,8 +52,7 @@ The parameter definitions are in `mqtt-parameters.yaml`, and `--buffer_size` (`-
      mqtt_server_address,mqtt_server_port,mqtt_client_id,mqtt_username,mqtt_password \
      --buffer_size 1024 \
      --params ./mqtt-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
   ```
 3. Write the CA certificate. Certificates are larger, so a bigger buffer is required:
   ```bash
@@ -62,8 +60,7 @@ The parameter definitions are in `mqtt-parameters.yaml`, and `--buffer_size` (`-
      --mqtt_root_ca ./certs/ca.crt \
      --buffer_size 2048 \
      --params ./mqtt-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
   ```
 4. Read the CA certificate back. The tool saves it to the specified path. Compare that file with `./certs/ca.crt`:
   ```bash
@@ -72,8 +69,7 @@ The parameter definitions are in `mqtt-parameters.yaml`, and `--buffer_size` (`-
      --mqtt_root_ca ./certs/ca_readback.crt \
      --buffer_size 2048 \
      --params ./mqtt-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
   ```
 
 For mutual TLS, write `--mqtt_client_cert` and `--mqtt_client_key` the same way as the CA certificate, one command per file.

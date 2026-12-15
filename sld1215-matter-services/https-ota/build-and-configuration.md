@@ -16,7 +16,7 @@ Provisioning is the primary configuration method and is intended for production.
 
 Write the OTA server details to the device with `provision.py`. The downloader reads them from persistent storage at startup, and the provisioned URL becomes the periodic check URL. 
 
-Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning. Because `provision.py` loads the Generator Firmware (`si917_core.rps`) onto the board, flash the application image after provisioning, or pass it with `-pf`.
+Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning.
 
 | Parameter          | Short | Description                                                       |
 | ------------------ | ----- | ----------------------------------------------------------------- |
@@ -38,8 +38,7 @@ The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`
      --https_password "<password>" \
      --buffer_size 1024 \
      --params ./https-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
    ```
 
 2. Read the values back to verify them:
@@ -49,8 +48,7 @@ The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`
      https_ota_url,https_username,https_password \
      --buffer_size 1024 \
      --params ./https-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
    ```
 
 3. Write the CA certificate. Certificates are larger, so a bigger buffer is required:
@@ -60,8 +58,7 @@ The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`
      --https_root_ca ./certs/ca.crt \
      --buffer_size 2048 \
      --params ./https-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
    ```
 
 4. Read the CA certificate back. The tool saves it to the specified path. Compare that file with `./certs/ca.crt`:
@@ -72,8 +69,7 @@ The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`
      --https_root_ca ./certs/ca_readback.crt \
      --buffer_size 2048 \
      --params ./https-parameters.yaml \
-     --device si917 \
-     -gf ./images/si917_core.rps
+     --device si917
    ```
 
 > **Note:** `--buffer_size` has a hard limit of 4096 bytes, so a single provisioning command cannot carry more than that. Provision a certificate on its own (step 3), separate from the URL and credentials (step 1), instead of combining them in one command.
