@@ -21,7 +21,7 @@ AN1416 covers the platform memory map. It does not list Matter example applicati
 | Build type | Release with Link Time Optimization (LTO) (`toolchain_gcc_lto` + `make release`) |
 | Tool | `arm-none-eabi-size -A` on the application `.out` |
 
-**Flash** is the sum of application image sections stored in flash, including relocated code that is copied to RAM at startup (`text_ram`), read-only data, code (`.text`), initialized data (`.data`), and the application NVM reserve (`.nvm`). Debug sections are excluded.
+**Flash** is the sum of application image sections stored in flash, read-only data, code (`.text`), initialized data (`.data`), and the application NVM reserve (`.nvm`). Debug sections are excluded.
 
 **RAM** is the sum of sections that occupy application SRAM at runtime, including `text_ram`, `.data`, `.bss`, `.stack`, `.heap`, and uDMA buffers.
 
@@ -52,7 +52,5 @@ The following table lists memory requirements for Matter Wi-Fi SoC FreeRTOS exam
 ### Notes
 
 - Numbers are for the default Matter Extension example configuration on BRD4338A with LTO enabled and can change between Matter Extension releases and with optional components (LCD, Matter shell, logging, AWS/DIC, and similar features).
-- Dual-stack thermostat includes additional stack content and therefore uses more flash than the single-stack thermostat example.
 - For a custom device type that does not match an example exactly, start from the closest Matter example (for example, thermostat-like products can start from the Thermostat example).
 - Shared non-application flash and SRAM layout details remain in [AN1416](https://docs.silabs.com/wiseconnect/latest/wifi-siwx917-soc-memory-map/).
-- Enabling LTO is described in [Code Size Savings](/matter/{build-docspace-version}/matter-overview-guides/code-size-savings).
