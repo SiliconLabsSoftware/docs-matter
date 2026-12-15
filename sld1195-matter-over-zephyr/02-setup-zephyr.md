@@ -104,8 +104,10 @@ west blobs fetch hal_silabs
 commander flash modules/hal/silabs/zephyr/blobs/wiseconnect/connectivity_firmware/standard/SiWG917-*.rps
 ```
 
+If more than one `SiWG917-*.rps` file is present, flash the version listed in `modules/hal/silabs/zephyr/module.yml` under `# Network Co-Processor firmware for siwx91x`.
+
 Repeat this step after you update Zephyr or the Silicon Labs binary blobs. Keep the NWP firmware, workspace modules, and Matter revision aligned to the same release.
 
-The application UART console uses 115200 8N1. To print the NWP firmware version from the Zephyr shell, enable `CONFIG_SIWX91X_VERSION_SHELL` in the application configuration.
+The application UART console uses 115200 8N1. To print the NWP firmware version from the Zephyr shell, add `CONFIG_SIWX91X_VERSION_SHELL=y` to the application configuration in `examples/all-devices-app/zephyr/socs/siwg917m111mgtba.conf`. A SiWx917 debug build already enables this when the shell is on.
 
 Continue with [All-Devices Application](03-all-devices-app.md).

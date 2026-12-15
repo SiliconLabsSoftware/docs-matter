@@ -39,7 +39,7 @@ west flash -d build/all-devices-app
 
 ### SiWx917 (Wi-Fi)
 
-Build the application for the SiWx917 Radio Board BRD4338A. Do not pass `--sysbuild` as SiWx917 uses the WiseConnect security bootloader and an `.rps` application image instead of MCUboot.
+Build the application for the SiWx917 Radio Board BRD4338A. Do not pass `--sysbuild` as SiWx917 does not use MCUboot. The application is an `.rps` image.
 
 ```sh
 west build -p always -b siwx917_rb4338a \
@@ -60,7 +60,7 @@ Or flash the RPS image with Simplicity Commander:
 commander flash build/all-devices-app/zephyr/zephyr.rps
 ```
 
-If you enable `CONFIG_SIWX91X_SIGN_KEY` or `CONFIG_SIWX91X_MIC_KEY`, flash `zephyr.signed.rps` instead.
+By default, flash the unsigned `zephyr.rps` image. If the application must use a signed image, set `CONFIG_SIWX91X_SIGN_KEY` (path to a PEM private key) or `CONFIG_SIWX91X_MIC_KEY` (AES MIC integrity key) in the application configuration. The build then produces `zephyr.signed.rps`; flash that file instead of `zephyr.rps`.
 
 ## Select Device Types
 
