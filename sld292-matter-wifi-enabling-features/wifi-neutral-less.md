@@ -23,18 +23,18 @@ In Matter terminology, a *Switch* device type sends commands to control another 
 - **Matter 1.4 and later**: A wall-mounted switch used to retrofit an existing installation should use the **Mounted On/Off Control** (`MountedOnOffControl`) or **Mounted Dimmable Control** device type. A Mounted On/Off Control is a fixed device that provides power to a connected device or power circuit and switches that power on or off. This device type is intended for wall-mounted or hardwired load controllers.
 - **Prior to Matter 1.4**: Devices can use the device type of the controlled load (for example, On/Off Light).
 
-> **Note**: Starting with Matter 1.4, **Mounted On/Off Control** (or **Mounted Dimmable Control**) is the recommended device type for wall-mounted retrofit switches and is used by Silicon Labs sample applications. Prior to Matter 1.4—or when targeting load-specific ecosystem automations (for example, room-wide "All Lights On/Off" presets)—configure the device type of the controlled load:
+> **Note**: When targeting load-specific ecosystem automations (for example, room-wide "All Lights On/Off" presets), you can also configure the device type of the controlled load:
 >
-> - A light switch controlling lighting: **Mounted On/Off Control** / **Mounted Dimmable Control** (Matter 1.4+) or **Light**
-> - A switch controlling a bathroom fan: **Mounted On/Off Control** (Matter 1.4+) or **Fan**
-> - A switch controlling a wall outlet: **Mounted On/Off Control** (Matter 1.4+) or **Outlet**
+> - Lighting: **Mounted On/Off Control** / **Mounted Dimmable Control** (Matter 1.4+) or **Light**
+> - Bathroom fan: **Mounted On/Off Control** (Matter 1.4+) or **Fan**
+> - Wall outlet: **Mounted On/Off Control** (Matter 1.4+) or **Outlet**
 
 
 ## Limitations
 
 Consider the following limitations when designing a Matter over Wi-Fi neutral-less switch:
 
-- **Wi-Fi standards**: 802.11b-only access points are not supported. Neutral-less switching requires data rates of 6 Mbps or higher.
+- **Wi-Fi standards**: 802.11b-only access points are not supported. Neutral-less switch requires data rates of 6 Mbps or higher.
 - **Security**: Only WPA2-Personal and WPA3-Personal are supported.
 - **Radio hardware**: The current power figures are based on the SiWx917 radio board. Other radio modules may need retuning to meet the 30 mA / 250 ms off-state limit.
 - **Signal strength**: Operation at RSSI below approximately −85 dBm is not guaranteed.
