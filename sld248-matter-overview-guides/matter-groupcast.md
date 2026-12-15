@@ -113,6 +113,8 @@ Device types that require the Groups cluster, such as lights, continue to do so.
 
 The Groupcast cluster is always on endpoint 0, regardless of the endpoints of the application.
 
+> **Note:** These requirements are device conformance requirements. They require the Groupcast cluster to be present on the device type, and do not require the PerGroup feature. Use PerGroup addressing only if the device already has legacy groups configured and needs to keep them interoperable.
+
 ## Silicon Labs Implementation
 
 ### Enabling Groupcast in a Project
