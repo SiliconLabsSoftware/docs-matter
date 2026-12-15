@@ -14,7 +14,7 @@ To maintain reliable operation and avoid visible light flickering when the switc
 
 - **Off-state current limit**: The average current draw must not exceed **30 mA at 3.3 V for more than 250 ms**.
 - **Short TX bursts**: Brief current spikes (such as during Wi-Fi transmission) are acceptable because bulk capacitors in the hardware design buffer temporary increases. Exceeding 30 mA for longer than 250 ms, however, can cause noticeable flicker.
-- **On-state operation**: When the switch is logically **on**, the device has full power availability.No limits in the average current draw.
+- **On-state operation**: When the switch is logically **on**, the device has full power availability. No limits in the average current draw.
 
 ## Matter Device Type Selection
 
