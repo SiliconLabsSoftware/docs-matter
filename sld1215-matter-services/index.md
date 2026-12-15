@@ -11,16 +11,32 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
 | [HTTPS OTA](./https-ota/index.md)         | Downloads a firmware image from a vendor-hosted web server over TLS and updates the device, alongside the standard Matter OTA (BDX) method.                                              |
 
 
+## Architecture
 
+The dual-stack means:
+
+- **Matter and MQTTS** on the host LwIP stack (M4)
+- **HTTPS OTA** on the SiWx917 NWP stack
+
+That split lets MQTTS and HTTPS OTA run together without sharing one host TLS session.
+
+## Supported configurations
+
+For this reference application, configure:
+
+- **MQTT Services alone**, or
+- **MQTT Services and HTTPS OTA together**
+
+HTTPS OTA alone is not a supported evaluation path for this example yet. Leave HTTPS OTA server fields empty when evaluating MQTT only.
 
 ## Prerequisites
 
 - **Board** — SiWx917 BRD4338A
 - **Reference application** — Dual-stack Thermostat (`matter_wifi_soc_thermostat_dual_stack_freertos`)
-- **Network** — Wi-Fi access point, with the following on the same network:
-  - An MQTT broker, such as Mosquitto (MQTT Services).
-  - A web server that supports HTTPS and Range requests (HTTPS OTA).
-
+- **Network** — Wi-Fi access point, with the following on the same network as needed:
+  - An MQTT broker, such as Mosquitto (MQTT Services)
+  - A web server that supports HTTPS and Range requests (HTTPS OTA, when used)
+- **IPv4** — Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN
 
 
 ## Build Guide
@@ -50,7 +66,7 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
 
 ### Configuration
 
-Each feature requires server details: the MQTT broker for MQTT Services, and the OTA server for HTTPS OTA. Provisioning with `provision.py` is the primary method. Compile-time header defines are intended for development only.
+Configure server details in Simplicity Studio (Software Components), or in the generated header files for development. MQTT broker settings are required. HTTPS OTA server settings are required only when evaluating HTTPS OTA.
 
 - [MQTT Services — Build and Configuration](./mqtt-services/build-and-configuration.md)
 - [HTTPS OTA — Build and Configuration](./https-ota/build-and-configuration.md)
@@ -58,8 +74,6 @@ Each feature requires server details: the MQTT broker for MQTT Services, and the
 
 
 ### Build and Flash
-
-When the server details are provisioned, flash the application image after provisioning, because `provision.py` loads the Generator Firmware onto the board.
 
 1. In VS Code, select the build icon next to the project name.
 
@@ -79,4 +93,3 @@ When the server details are provisioned, flash the application image after provi
 
 - [MQTT Services — Testing](./mqtt-services/testing.md)
 - [HTTPS OTA — Testing](./https-ota/testing.md)
-

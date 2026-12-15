@@ -13,7 +13,7 @@ MQTT Services connects a Matter device to an MQTT broker over a secure TLS conne
 
 Matter attribute changes are translated into MQTT messages, and MQTT messages are translated into Matter commands. MQTT clients can therefore monitor and control the device without a Matter controller such as `chip-tool`. Matter controllers continue to work in parallel.
 
-MQTT Services uses TLS 1.2 and FreeRTOS Heap3. Both Matter Services features must be configured before building. See [HTTPS OTA](../https-ota/index.md).
+MQTT Services uses TLS 1.2 and FreeRTOS Heap3. For this reference application, configure MQTT Services alone, or MQTT Services together with [HTTPS OTA](../https-ota/index.md). See [Supported configurations](../index.md#supported-configurations).
 
 ## Features
 
@@ -21,19 +21,29 @@ MQTT Services uses TLS 1.2 and FreeRTOS Heap3. Both Matter Services features mus
 - **Command Injection** — Translates MQTT messages received from the broker into Matter cluster commands and invokes them on the device.
 - **TLS Transport Security** — Encrypts the broker connection with TLS 1.2. Optional server certificate verification through a CA certificate.
 - **Client Authentication** — Supports MQTT username and password authentication, and mutual TLS with a client certificate and private key for brokers that require them.
-- **Allow-List Filtering** — Accepts only the attributes and commands on the allow-list. Messages for any other endpoint, cluster, attribute, or command are ignored.
-- **Flexible Configuration Source** — Broker settings are compiled into the firmware for development, or provisioned into persistent storage for production.
+- **Allow-List Filtering** — Accepts only the attributes and commands on the product allow-list. Messages for any other endpoint, cluster, attribute, or command are ignored.
+- **Flexible Configuration Source** — Broker settings are set in Simplicity Studio or compiled into the firmware for development.
+
+## Security
+
+MQTT command injection is not authorized by the Matter fabric Access Control cluster. Protect the control path with:
+
+- TLS to the broker, with a CA that verifies the broker certificate in production
+- Broker access control limited to this device's `matter/v1/{nodeId}/...` topics
+- The product allow-list on the device
+
+Leaving `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` empty skips server certificate verification. Use that only for development.
 
 ## Supported Hardware and Software
 
 - **Board and Reference application** — See [Matter Services - Prerequisites](../index.md#prerequisites)
 - **Network** — Wi-Fi access point with an MQTT broker, such as Mosquitto, on the same LAN as the board
-- **Tools** — `chip-tool` or another commissioning tool, and an MQTT client such as `mosquitto_pub`
+- **Tools** — `chip-tool` or another commissioning tool, and an MQTT client such as `mosquitto_pub` / `mosquitto_sub`
 
 ## Documentation
 
-1. [Build and Configuration](./build-and-configuration.md) — Wi-Fi and IPv4 settings, broker details, TLS settings, and provisioning.
-2. [Testing](./testing.md) — Commissioning, bridge logs, command injection, and verification with `chip-tool`.
+1. [Build and Configuration](./build-and-configuration.md) — Broker details, TLS settings, and IPv4.
+2. [Testing](./testing.md) — Commissioning, attribute reports, command injection, and verification with `chip-tool`.
 
 Before configuring MQTT Services, create the project by following the [Matter Services](../index.md) build guide.
 
@@ -59,6 +69,8 @@ These log lines mark when MQTT initialization starts. Attribute reports and comm
 
 ## Topics and Payloads
 
+The v1 cloud contract uses uppercase hexadecimal endpoint, cluster, attribute, and command IDs. IDs have no `0x` prefix and no leading zeros. For example, fabric NodeId `0x000000000000002A` is topic node `2A`, and thermostat cluster `0x0201` is topic segment `201`.
+
 After Connect, the service opens one command subscription:
 
 - **Subscription topic** — `matter/v1/{nodeId}/ep/+/cluster/+/cmd/+`. Each `+` matches one topic level (endpoint, cluster, or command).
@@ -71,8 +83,6 @@ Topic formats:
 | ---------------- | ---------------------------------------------------------------------- |
 | Attribute report | `matter/v1/{nodeId}/ep/{endpoint}/cluster/{clusterId}/attr/{attrId}`   |
 | Command inject   | `matter/v1/{nodeId}/ep/{endpoint}/cluster/{clusterId}/cmd/{commandId}` |
-
-Every ID in a topic is uppercase hexadecimal with no `0x` prefix and no leading zeros. For example, a fabric NodeId of `0x000000000000002A` is topic node `2A`, and cluster ID `0x0201` is topic segment `201`.
 
 Attribute report payload (example):
 
@@ -87,5 +97,9 @@ Command payload (strict JSON, no whitespace, string values only):
 ```
 
 Command arguments are passed as string values under `args` and map to the fields of the target command. Empty arguments use `{}`.
+
+The decoder rejects whitespace and pretty-printed JSON. Use a single-line payload such as `{"args":{"mode":"2","amount":"1"}}`, not a multi-line formatted object.
+
+Limits from the implementation contract include a maximum topic length of 160 bytes and a maximum payload length of 256 bytes.
 
 For a worked example with the reference application, see [Testing](./testing.md).

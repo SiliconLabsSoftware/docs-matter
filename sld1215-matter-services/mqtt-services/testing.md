@@ -17,7 +17,7 @@ Required tools:
 
 - `chip-tool` or another commissioning tool
 - An MQTT broker, such as Mosquitto, reachable from the board
-- `mosquitto_pub` or another MQTT client
+- `mosquitto_sub` and `mosquitto_pub`, or another MQTT client
 - Serial terminal attached to the device console
 
 ## 1. Commission and Check the Device
@@ -38,9 +38,9 @@ chip-tool thermostat read occupied-cooling-setpoint 1 1
 # Expect "2500" value as output in chip-tool log
 ```
 
-## 2. Verify MQTT Services Logs
+## 2. Verify MQTT Services Logs and Note the NodeId
 
-After Connect, the console shows MQTT initialization, the fabric NodeId, and the single wildcard command subscription. A later attribute report uses the same node ID on the wire (`2A`).
+After Connect, the console shows MQTT initialization, the fabric NodeId, and the single wildcard command subscription. Use the NodeId from this log when building MQTT topics. In the example below, `0x000000000000002A` is topic node `2A`.
 
 ```text
 [0000:00:10.308][info][SVR] [MQTT-BRIDGE] Init (mqtt connected=1)
@@ -52,13 +52,15 @@ After Connect, the console shows MQTT initialization, the fabric NodeId, and the
 
 ## 3. Publish SetpointRaiseLower
 
-Publish to the concrete command topic. NodeId `0x000000000000002A` is topic node `2A`. For the topic and payload format, see [Topics and Payloads](./index.md#topics-and-payloads).
+Publish to the concrete command topic. NodeId `0x000000000000002A` is topic node `2A`. The payload must be strict JSON with no whitespace. For the topic and payload format, see [Topics and Payloads](./index.md#topics-and-payloads).
 
 ```bash
 mosquitto_pub -h example.com -p 8883 --cafile ./certs/ca.crt -i external_publisher -q 0 \
   -t "matter/v1/2A/ep/1/cluster/201/cmd/0" \
   -m '{"args":{"mode":"2","amount":"1"}}'
 ```
+
+Note: Do not send pretty-printed JSON. A payload with spaces or newlines is rejected.
 
 ## 4. Verify the Command with chip-tool
 

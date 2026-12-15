@@ -6,7 +6,7 @@ Create the reference application project in Simplicity Studio before changing th
 
 ## Build Configuration
 
-Configure the broker details below before the [build and flash](../index.md) step. After flashing, continue to [Testing](./testing.md).
+Configure the MQTT broker details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
 
 ### Provisioning
 
@@ -103,12 +103,12 @@ For development builds, the broker details can be compiled into the firmware ins
 
 5. Turn on **Enable MQTT bridge default values**, then fill in the fields.
 
-**Configure manually**
+### Configure manually
 
 Alternatively, set `SL_MATTER_ENABLE_MQTT_BRIDGE_DEFAULT_VALUES` to `1` in `config/sl_matter_mqtt_config.h` and set the symbols below.
 
-A provisioned value takes precedence over a header value. With the default `0`, header values are ignored. `SL_MATTER_MQTT_RECONNECT_*` always applies.
-
+Provisioned Values takes precedence over header defined Values.
+With the default `0`, the compile-time broker values below are ignored. `SL_MATTER_MQTT_RECONNECT_*` always applies.
 
 | Symbol                                  | Example                                                           | Description                                                                                                                                         |
 | --------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -131,4 +131,22 @@ For a LAN broker over IPv4, also set `CHIP_DEVICE_CONFIG_ENABLE_IPV4` to `1` in 
 
 TLS credential macros are PEM string literals with `\n` at the end of each line. In a header, a multi-line certificate is written as one string literal split across lines with a trailing `\`. Leave `""` to skip a credential.
 
-[Back to Build, Flash, and Test](#build-flash-and-test)
+Do not leave production credentials compiled into the image. Prefer Studio configuration for evaluation, and manufacturing provisioning flows described in [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/) when credentials must not ship in firmware.
+
+## Allow-list customization
+
+Allow-list is defined in the platform filter registry (`MqttFilterRegistry.cpp`).
+
+For Thermostat cluster `0x0201` it includes:
+
+- Attributes: LocalTemperature `0`, OccupiedHeatingSetpoint `0x12`, OccupiedCoolingSetpoint `0x11`, SystemMode `0x1C`
+- Command: SetpointRaiseLower `0`
+
+The same registry can also expose OnOff, Door Lock (attributes only), and Window Covering entries when those clusters are enabled in the application. Unsupported paths are ignored (fail closed).
+
+To change which attributes or commands are published or injected for a product, update the static tables in that registry under the matching `ZCL_USING_*_CLUSTER_SERVER` guards, then rebuild.
+
+## Build, Flash, and Test
+
+1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
+2. Test MQTT Services. See [Testing](./testing.md).

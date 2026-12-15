@@ -4,9 +4,11 @@
 
 Create the reference application project in Simplicity Studio before changing these settings. Follow the [Matter Services](../index.md#build-guide) build guide.
 
+Configure HTTPS OTA only when evaluating MQTT Services and HTTPS OTA together. For MQTT-only evaluation, leave these fields empty. See [Supported configurations](../index.md#supported-configurations).
+
 ## Build Configuration
 
-Configure Wi-Fi and the OTA server details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
+Configure the OTA server details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
 
 ### Provisioning (Primary)
 
@@ -99,13 +101,14 @@ For development builds, the OTA server details can be compiled into the firmware
 
 5. Turn on **Enable HTTPS OTA default values**, then fill in the fields.
 
-**Configure manually**
+### Configure manually
 
 Alternatively, set `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` to `1` in `config/sl_matter_https_ota_config.h` and set the symbols below.
 
-A provisioned value takes precedence over a header value. With the default `0`, header values are ignored. `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` always applies.
+Provisioned Values takes precedence over header defined Values.
+With the default `0`, the compile-time URL and credential values below are ignored. `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` always applies.
 
-The URL host can be a DNS name or an IPv4 address (IPv6 is not supported), in the format `https://host[:port]/path`. Do not use header values in production, because the URL and credentials are compiled into the image.
+The URL host can be a DNS name or an IPv4 address (IPv6 is not supported), in the format `https://host[:port]/path`. Do not leave production credentials compiled into the image.
 
 | Symbol                                 | Example                                                              | Description                                                                                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -118,4 +121,9 @@ The URL host can be a DNS name or an IPv4 address (IPv6 is not supported), in th
 
 TLS credential macros are PEM string literals with `\n` at the end of each line. In a header, a multi-line certificate is written as one string literal split across lines with a trailing `\`. Leave `""` to skip a credential.
 
-[Back to Build, Flash, and Test](#build-flash-and-test)
+For manufacturing flows that store credentials outside the firmware image, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/).
+
+## Build, Flash, and Test
+
+1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
+2. Test HTTPS OTA. See [Testing](./testing.md).

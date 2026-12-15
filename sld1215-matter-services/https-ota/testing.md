@@ -12,11 +12,11 @@ Required tools:
 
 ## 1. Prepare the Image and Server
 
-1. Generate a multi-image OTA file with a software version greater than the version of the software currently flashed on the device.
+1. Generate a multi-image OTA file with a software version greater than the version of the software currently flashed on the device. For SiWx917 SoC steps and `ota_multi_image_tool.py` examples, see [Matter 917 SOC OTA Software Update](/matter/{build-docspace-version}/matter-ota/03-ota-software-update-soc#multi-chip-ota-images-for-siwx917-ncp-soc).
 2. Place the OTA file on the server.
 3. Start an HTTPS server that supports Range requests.
-4. Note the URL, including the host, port, and path, in the format `https://<url>:<port>/<path-to-ota-file>.ota`.
-5. Ensure that the TLS hostname and CA certificate (set in the header or provisioned) match the server certificate, or leave the CA certificate empty to use the default NWP index.
+4. Note the URL, including the host, optional port, and path, in the format `https://<host>[:<port>]/<path-to-ota-file>.ota`.
+5. Ensure that the TLS hostname and CA certificate (set in Studio or the header) match the server certificate, or leave the CA certificate empty to use the default NWP index.
 
 ## 2. Commission the Device
 
