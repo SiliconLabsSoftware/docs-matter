@@ -35,7 +35,7 @@ In Matter terminology, a *Switch* device type sends commands to control another 
 Consider the following limitations when designing a Matter over Wi-Fi neutral-less switch:
 
 - **Wi-Fi standards**: 802.11b-only access points are not supported. Neutral-less switching requires data rates of 6 Mbps or higher.
-- **Security**: Only WPA2-Personal and WPA3-Personal are supported. WPA3-Enterprise is not supported.
+- **Security**: Only WPA2-Personal and WPA3-Personal are supported.
 - **Radio hardware**: The current power figures are based on the SiWx917 radio board. Other radio modules may need retuning to meet the 30 mA / 250 ms off-state limit.
 - **Signal strength**: Operation at RSSI below approximately −85 dBm is not guaranteed.
 - **Temperature**: At elevated temperatures, power-limit compliance may degrade, and power budget failures may occur.
