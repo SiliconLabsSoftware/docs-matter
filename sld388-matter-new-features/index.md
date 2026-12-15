@@ -3,9 +3,9 @@
 ## New Features for 2.10.0-1.6.1
 - **Quality-tested Matter 1.6.1 for Thread and Wi-Fi:** This release provides a quality-tested Matter 1.6.1 solution for Thread on EFR32 MG24, MG26, and MG30 devices, and for Wi-Fi on SiWG917 and MG24 with SiWN917.
 - **Matter on Zephyr:** You can build Matter for Thread (IEEE 802.15.4 Series 2) and Wi-Fi (SiWx917) through the All-Devices Zephyr application with factory data, MCUBoot, and OTA support. Thread builds use native OpenThread endpoints by default; Wi-Fi builds use the Zephyr network stack.
-- **Matter with AWS MQTTS and HTTPS dual-stack thermostat:** On SiWx917, you can run Matter over Wi-Fi alongside direct AWS IoT Core connectivity (secure MQTT) and an HTTPS vendor OTA downloader without replacing Matter operation. Use the Wi-Fi thermostat dual-stack reference app to combine these services on one platform and configure the MQTT endpoint, port, and TLS settings in SLC.
+- **Matter with AWS MQTTS and HTTPS dual-stack thermostat:** On SiWx917, you can run Matter over Wi-Fi alongside direct AWS IoT Core connectivity (secure MQTT) and an HTTPS vendor OTA downloader without replacing Matter operation. Use the Wi-Fi thermostat dual-stack reference app to combine these services on one platform, see [Matter Services](https://docs.silabs.com/matter/2.10.0/matter-services/index).
 - **Multi-sensor LIT app for Matter over Wi-Fi:** You can use the SiWx917 Wi-Fi multi-sensor app to build low-power Long Idle Time (LIT) ICD sensors that report occupancy, temperature, and humidity.
-- **Neutral-less switch for Matter over Wi-Fi (Phase 2):** You can build Matter over Wi-Fi switches on SiWx917 for wall switches with no neutral wire. Wi-Fi power settings are tuned for the neutral-less power budget, with 802.11ax disabled and a 100 ms association timeout.
+- **Neutral-less switch for Matter over Wi-Fi:** You can build Matter over Wi-Fi switches on SiWx917 for wall switches with no neutral wire. Wi-Fi power settings are tuned for the neutral-less power budget, see [Matter over Wi-Fi Neutral-less Switch](https://docs.silabs.com/matter/2.10.0/matter-wifi-enabling-features/wifi-neutral-less).
 
 ## New Features for v2.9.2-1.6
 None
