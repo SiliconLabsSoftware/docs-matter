@@ -4,7 +4,7 @@ This page explains how Matter over Wi-Fi neutral-less switches work on the Silic
 
 ## Overview
 
-Neutral-less smart switches are designed to retrofit existing wall-switch installations where a neutral wire is not available. Because the switch draws its operating power through the connected load when the load is turned off, strict current-draw limits are required to prevent visible flickering of the connected lighting.
+Neutral-less smart switches are designed to retrofit existing wall-switch installations where a neutral wire is not available. Because the switch draws its operating power through the connected load, strict current-draw limits are required when the load is turned off to prevent visible flickering of the connected lighting.
 
 On the Silicon Labs **SiWG917 SoC** platform, neutral-less switch applications are built with Matter over Wi-Fi and [Intermittently Connected Device (ICD)](./wifi-sleepy-end-device.md) support to keep average current draw within hardware limits during normal operation.
 
