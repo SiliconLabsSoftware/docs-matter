@@ -23,11 +23,11 @@ In Matter terminology, a *Switch* device type sends commands to control another 
 - **Matter 1.4 and later**: A wall-mounted switch used to retrofit an existing installation should use the **Mounted On/Off Control** (`MountedOnOffControl`) or **Mounted Dimmable Control** device type. A Mounted On/Off Control is a fixed device that provides power to a connected device or power circuit and switches that power on or off. This device type is intended for wall-mounted or hardwired load controllers.
 - **Prior to Matter 1.4**: Devices can use the device type of the controlled load (for example, On/Off Light).
 
-> **Note**: Silicon Labs sample applications use generic configurations to fit the broadest set of use cases. When developing a final product, configure the device type to best match your application and target ecosystem automations (for example, room-wide "All Lights On/Off" presets):
+> **Note**: Starting with Matter 1.4, **Mounted On/Off Control** (or **Mounted Dimmable Control**) is the recommended device type for wall-mounted retrofit switches and is used by Silicon Labs sample applications. Prior to Matter 1.4—or when targeting load-specific ecosystem automations (for example, room-wide "All Lights On/Off" presets)—configure the device type of the controlled load:
 >
 > - A light switch controlling lighting: **Mounted On/Off Control** / **Mounted Dimmable Control** (Matter 1.4+) or **Light**
-> - A switch controlling a bathroom fan: **Fan**
-> - A switch controlling a wall outlet: **Outlet**
+> - A switch controlling a bathroom fan: **Mounted On/Off Control** (Matter 1.4+) or **Fan**
+> - A switch controlling a wall outlet: **Mounted On/Off Control** (Matter 1.4+) or **Outlet**
 
 
 ## Limitations
