@@ -20,7 +20,7 @@ Keep the `zephyr` directory name because the application's sysbuild configuratio
 
 ## Build and Flash
 
-### EFR32xG26 (Thread)
+### EFR32 (Thread)
 
 Build the application for the EFR32xG26 Radio Board BRD4118A:
 
@@ -64,13 +64,7 @@ By default, flash the unsigned `zephyr.rps` image. If the application must use a
 
 ## Select Device Types
 
-Open the application's text-based configuration interface from its image build directory. For an EFR32 build:
-
-```sh
-west build -d build/all-devices-app/zephyr -t menuconfig
-```
-
-For a SiWx917 build:
+Open the application's text-based configuration interface from its image build directory.
 
 ```sh
 west build -d build/all-devices-app -t menuconfig
