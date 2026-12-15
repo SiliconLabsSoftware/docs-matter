@@ -2,8 +2,6 @@
 
 Groupcast is the group communication mechanism introduced with Matter 1.6.1. The Groupcast cluster is the recommended replacement for the legacy Groups cluster for configuring, managing, and using groups. It consolidates group membership, multicast addressing, group key management, and access control into a single cluster. In Matter 1.6.1, the legacy Groups commands continue to work alongside Groupcast.
 
-> **Note:** In the current Matter SDK, the Groupcast cluster is marked as provisional. Its definition may change in future releases.
-
 ## Overview
 
 A group lets a controller or a switch send a single command to many devices at once, for example turning on all the lights in a room. Group messages are sent as IPv6 multicast, are encrypted with a group key, and are processed by every device that is a member of the group.
@@ -18,17 +16,15 @@ The Groupcast cluster:
 
 ## Improvements Over the Legacy Groups Cluster
 
-:::custom-table{width=20%,40%,40%}
-| Topic | Legacy Groups | Groupcast |
-|-|-|-|
-| Configuration | Multiple clusters (Groups, Group Key Management, Access Control) | One cluster: `JoinGroup`, `LeaveGroup`, `UpdateGroupKey`, `ConfigureAuxiliaryACL` |
-| Multicast address | One address per group, scoped to the fabric and group ID | One shared IANA-assigned address (`FF05::FA`) for all groups by default; per-group addresses are optional |
-| Multicast state on the device | One multicast group membership per operational group | One membership for all groups that use the shared address |
-| Device roles | No distinction | Listener, Sender, or both |
-| Capacity | Group table entries scale with the number of fabrics multiplied by the number of endpoints with a Groups cluster | A single device-defined limit (`MaxMembershipCount`), independent of the number of endpoints |
-| Access control | ACL entries must be created manually | Optional automatic generation of auxiliary ACL entries per group |
-| Validation | None | `GroupcastTesting` command and event to verify group communication |
-:::
+| Topic                         | Legacy Groups                                                                                                    | Groupcast                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Configuration                 | Multiple clusters (Groups, Group Key Management, Access Control)                                                 | One cluster: `JoinGroup`, `LeaveGroup`, `UpdateGroupKey`, `ConfigureAuxiliaryACL`                         |
+| Multicast address             | One address per group, scoped to the fabric and group ID                                                         | One shared IANA-assigned address (`FF05::FA`) for all groups by default; per-group addresses are optional |
+| Multicast state on the device | One multicast group membership per operational group                                                             | One membership for all groups that use the shared address                                                 |
+| Device roles                  | No distinction                                                                                                   | Listener, Sender, or both                                                                                 |
+| Capacity                      | Group table entries scale with the number of fabrics multiplied by the number of endpoints with a Groups cluster | A single device-defined limit (`MaxMembershipCount`), independent of the number of endpoints              |
+| Access control                | ACL entries must be created manually                                                                             | Optional automatic generation of auxiliary ACL entries per group                                          |
+| Validation                    | None                                                                                                             | `GroupcastTesting` command and event to verify group communication                                        |
 
 The shared multicast address reduces the number of multicast subscriptions a device must maintain. This matters for resource-constrained devices and for Thread networks, where Border Routers have a limited number of multicast registrations.
 
@@ -40,39 +36,33 @@ The cluster ID is `0x0065`. The cluster is a utility cluster on the root endpoin
 
 The device behavior is defined by the cluster FeatureMap.
 
-:::custom-table{width=12%,10%,78%}
-| Feature | Bit | Description |
-|-|-|-|
-| Listener (LN) | 0 | The device can join groups and receive multicast messages sent to those groups. Required for devices with endpoints that must react to group commands, such as lights. |
-| Sender (SD) | 1 | The device can send multicast messages to groups it belongs to. Required for devices that control groups, such as switches. A Sender does not necessarily receive group messages. |
-| PerGroup (PGA) | 2 | The device can use a multicast address derived from the fabric and group ID instead of the shared IANA address. Used for groups that include devices from before Groupcast, or listeners that need network-level filtering such as low-power devices. |
-:::
+| Feature        | Bit | Description                                                                                                                                                                                                                                           |
+| -------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Listener (LN)  | 0   | The device can join groups and receive multicast messages sent to those groups. Required for devices with endpoints that must react to group commands, such as lights.                                                                                |
+| Sender (SD)    | 1   | The device can send multicast messages to groups it belongs to. Required for devices that control groups, such as switches. A Sender does not necessarily receive group messages.                                                                     |
+| PerGroup (PGA) | 2   | The device can use a multicast address derived from the fabric and group ID instead of the shared IANA address. Used for groups that include devices from before Groupcast, or listeners that need network-level filtering such as low-power devices. |
 
 At least one of Listener or Sender must be supported.
 
 ### Attributes
 
-:::custom-table{width=25%,15%,60%}
-| Attribute | Type | Description |
-|-|-|-|
-| Membership | list | The groups the node has joined. Each entry contains the group ID, the endpoints that are members of the group (Listener), the key set ID, whether auxiliary ACL entries are generated, and the multicast address policy. |
-| MaxMembershipCount | uint16 | The maximum number of different group IDs the node can store across all fabrics. Minimum 10. |
-| MaxMcastAddrCount | uint16 | The maximum number of unique multicast addresses the node supports. Minimum 1, or minimum 4 if PerGroup is supported. |
-| UsedMcastAddrCount | uint16 | The number of multicast addresses currently in use. Includes the shared address if at least one group uses it. |
-| FabricUnderTest | fabric-idx | The fabric currently running a Groupcast test, or 0 if testing is disabled. |
-:::
+| Attribute          | Type       | Description                                                                                                                                                                                                              |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Membership         | list       | The groups the node has joined. Each entry contains the group ID, the endpoints that are members of the group (Listener), the key set ID, whether auxiliary ACL entries are generated, and the multicast address policy. |
+| MaxMembershipCount | uint16     | The maximum number of different group IDs the node can store across all fabrics. Minimum 10.                                                                                                                             |
+| MaxMcastAddrCount  | uint16     | The maximum number of unique multicast addresses the node supports. Minimum 1, or minimum 4 if PerGroup is supported.                                                                                                    |
+| UsedMcastAddrCount | uint16     | The number of multicast addresses currently in use. Includes the shared address if at least one group uses it.                                                                                                           |
+| FabricUnderTest    | fabric-idx | The fabric currently running a Groupcast test, or 0 if testing is disabled.                                                                                                                                              |
 
 ### Commands
 
-:::custom-table{width=25%,75%}
-| Command | Description |
-|-|-|
-| JoinGroup | Joins a group, creating it if it does not exist. Provides the group ID, the endpoints (empty for a Sender-only membership, 1 to 20 endpoints for a Listener), the key set ID, and optionally the key, the auxiliary ACL setting, whether to replace the existing endpoints, and the multicast address policy. |
-| LeaveGroup | Removes endpoints from a group, or removes the node from the group. A group ID of 0 applies to all groups of the accessing fabric. Replies with `LeaveGroupResponse` listing the endpoints that were removed. |
-| UpdateGroupKey | Assigns a different key set to an existing group, optionally providing a new key. |
-| ConfigureAuxiliaryACL | Enables or disables the automatic generation of auxiliary ACL entries for a group. Requires the Listener feature. |
-| GroupcastTesting | Enables or disables test mode for a limited duration (10 to 1200 seconds, default 60). In test mode the device generates `GroupcastTesting` events for received (Listener) or sent (Sender) group messages. |
-:::
+| Command               | Description                                                                                                                                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JoinGroup             | Joins a group, creating it if it does not exist. Provides the group ID, the endpoints (empty for a Sender-only membership, 1 to 20 endpoints for a Listener), the key set ID, and optionally the key, the auxiliary ACL setting, whether to replace the existing endpoints, and the multicast address policy. |
+| LeaveGroup            | Removes endpoints from a group, or removes the node from the group. A group ID of 0 applies to all groups of the accessing fabric. Replies with `LeaveGroupResponse` listing the endpoints that were removed.                                                                                                 |
+| UpdateGroupKey        | Assigns a different key set to an existing group, optionally providing a new key.                                                                                                                                                                                                                             |
+| ConfigureAuxiliaryACL | Enables or disables the automatic generation of auxiliary ACL entries for a group. Requires the Listener feature.                                                                                                                                                                                             |
+| GroupcastTesting      | Enables or disables test mode for a limited duration (10 to 1200 seconds, default 60). In test mode the device generates `GroupcastTesting` events for received (Listener) or sent (Sender) group messages.                                                                                                   |
 
 Endpoint 0 cannot be listed in the endpoints of a group. A group key is provided to the device as a 16-byte input key from which the operational group key is derived. Only the derived key is stored.
 
@@ -137,24 +127,20 @@ The Groupcast cluster is only registered when `CHIP_CONFIG_ENABLE_GROUPCAST` is 
 
 The following example applications include the Groupcast cluster:
 
-:::custom-table{width=35%,20%,45%}
-| Application | FeatureMap | Features |
-|-|-|-|
-| Lighting (Thread) | 0x01 | Listener |
-| Closure (Thread) | 0x01 | Listener |
-| Light Switch (Thread) | 0x06 | Sender, PerGroup |
-:::
+| Application           | FeatureMap | Features         |
+| --------------------- | ---------- | ---------------- |
+| Lighting (Thread)     | 0x01       | Listener         |
+| Closure (Thread)      | 0x01       | Listener         |
+| Light Switch (Thread) | 0x06       | Sender, PerGroup |
 
 ### Configuration
 
-:::custom-table{width=40%,15%,45%}
-| Configuration | Default | Description |
-|-|-|-|
-| `CHIP_CONFIG_ENABLE_GROUPCAST` | 0 (set to 1 by the `matter_groupcast` component) | Enables the Groupcast cluster and the Groupcast behavior of the group data provider. |
-| Features (Listener, Sender, PerGroup) | See above | Selected in ZAP through the cluster FeatureMap. |
-| `CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT` | 10 | Value reported by `MaxMembershipCount`. Each fabric can use half of it. Increase it if your product requires more groups. Each group consumes persistent storage. |
-| `MaxMcastAddrCount` | 4 | Fixed in the current SDK. It is not configurable. |
-:::
+| Configuration                                | Default                                          | Description                                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHIP_CONFIG_ENABLE_GROUPCAST`               | 0 (set to 1 by the `matter_groupcast` component) | Enables the Groupcast cluster and the Groupcast behavior of the group data provider.                                                                              |
+| Features (Listener, Sender, PerGroup)        | See above                                        | Selected in ZAP through the cluster FeatureMap.                                                                                                                   |
+| `CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT` | 10                                               | Value reported by `MaxMembershipCount`. Each fabric can use half of it. Increase it if your product requires more groups. Each group consumes persistent storage. |
+| `MaxMcastAddrCount`                          | 4                                                | Fixed in the current SDK. It is not configurable.                                                                                                                 |
 
 `CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT` is not exposed as a component configuration option. Override it in the application's `include/CHIPProjectConfig.h` header (for example `examples/lighting-app/silabs/include/CHIPProjectConfig.h` in the Matter SDK):
 
