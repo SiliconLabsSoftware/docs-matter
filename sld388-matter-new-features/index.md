@@ -2,6 +2,7 @@
 
 ## New Features for 2.10.0-1.6.1
 - **Quality-tested Matter 1.6.1 for Thread and Wi-Fi:** This release provides a quality-tested Matter 1.6.1 solution for Thread on EFR32 MG24, MG26, and MG30 devices, and for Wi-Fi on SiWG917 and MG24 with SiWN917.
+- **EM4 deep-sleep support for Matter over Thread LIT ICDs:** You can enable EM4, the deepest sleep mode, on Matter over Thread LIT ICD devices. EM4 lowers sleep current below EM2 during long idle periods, extending battery life for sleepy sensors and other battery-powered products.
 - **Matter on Zephyr:** You can build Matter for Thread (IEEE 802.15.4 Series 2) and Wi-Fi (SiWx917) through the All-Devices Zephyr application with factory data, MCUBoot, and OTA support. Thread builds use native OpenThread endpoints by default; Wi-Fi builds use the Zephyr network stack.
 - **Matter with AWS MQTTS and HTTPS dual-stack thermostat:** On SiWx917, you can run Matter over Wi-Fi alongside direct AWS IoT Core connectivity (secure MQTT) and an HTTPS vendor OTA downloader without replacing Matter operation. Use the Wi-Fi thermostat dual-stack reference app to combine these services on one platform, see [Matter Services](https://docs.silabs.com/matter/2.10.0/matter-services/index).
 - **Multi-sensor LIT app for Matter over Wi-Fi:** You can use the SiWx917 Wi-Fi multi-sensor app to build low-power Long Idle Time (LIT) ICD sensors that report occupancy, temperature, and humidity.
