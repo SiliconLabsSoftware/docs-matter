@@ -1,4 +1,4 @@
-# Matter over Wi-Fi Long Idle Time (LIT) Intermittently Connected Devices (ICD)
+# Matter over Wi-Fi Long Idle Time (LIT) Intermittently Connected Devices (ICDs)
 
 This page describes Matter over Wi-Fi Long Idle Time (LIT) Intermittently Connected Devices (ICDs), how they save power, and how to configure and build a LIT ICD application.
 
