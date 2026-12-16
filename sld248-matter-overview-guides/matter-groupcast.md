@@ -4,7 +4,7 @@ Groupcast is the group communication mechanism introduced with Matter 1.6.1. The
 
 ## Overview
 
-A group lets a controller or a switch send a single command to many devices at once, for example turning on all the lights in a room. Group messages are sent as IPv6 multicast, are encrypted with a group key, and are processed by every device that is a member of the group.
+A group lets a controller or a switch send a single command to many devices at once, for example, turning on all the lights in a room. Group messages are sent as IPv6 multicast, encrypted with a group key, and processed by every device that is a member of the group.
 
 With the legacy Groups cluster, a controller had to use several clusters to set up a group on a device: the Groups cluster for membership, the Group Key Management cluster for keys, and the Access Control cluster for permissions. The Groupcast cluster provides one set of commands that does all of this.
 
@@ -12,7 +12,7 @@ The Groupcast cluster:
 
 - Is implemented on the root endpoint (endpoint 0) only.
 - Defines device roles: a node can be a Listener, a Sender, or both.
-- Uses one shared multicast address for all groups by default, and allows a group to be configured with its own specific multicast address.
+- Uses one shared multicast address for all groups by default and allows a group to be configured with its own specific multicast address.
 
 ## Improvements Over the Legacy Groups Cluster
 
@@ -26,7 +26,7 @@ The Groupcast cluster:
 | Access control                | ACL entries must be created manually                                                                             | Optional automatic generation of auxiliary ACL entries per group                                          |
 | Validation                    | None                                                                                                             | `GroupcastTesting` command and event to verify group communication                                        |
 
-The shared multicast address reduces the number of multicast subscriptions a device must maintain. This matters for resource-constrained devices and for Thread networks, where Border Routers have a limited number of multicast registrations.
+The shared multicast address reduces the number of multicast subscriptions a device must maintain. This is useful for resource-constrained devices and Thread networks, where Border Routers have a limited number of multicast registrations.
 
 ## Groupcast Cluster
 
@@ -72,9 +72,9 @@ Group keys can also be managed through the Group Key Management cluster. Key set
 
 Groupcast supports two address policies, selected per group with the `McastAddrPolicy` field of the membership.
 
-**IANA address (default):** all groups use the site-scoped IANA-assigned Matter multicast address `FF05::FA` on UDP port 5540. A device receives the traffic of all groups that use this address, including from other fabrics, and discards messages for which it has no matching group key. Controllers should use this policy by default.
+**IANA address (default):** All groups use the site-scoped IANA-assigned Matter multicast address `FF05::FA` on UDP port 5540. A device receives the traffic of all groups that use this address, including traffic from other fabrics, and discards messages for which it has no matching group key. Controllers should use this policy by default.
 
-**PerGroup address:** the group uses an address derived from the Fabric ID and Group ID:
+**PerGroup address:** The group uses an address derived from the Fabric ID and Group ID:
 
 ```
 FF35:0040:FD<upper 56 bits of Fabric ID>:<lower 8 bits of Fabric ID>00:<Group ID>
@@ -82,7 +82,7 @@ FF35:0040:FD<upper 56 bits of Fabric ID>:<lower 8 bits of Fabric ID>00:<Group ID
 
 For example, Fabric ID `0x1122AABBCCDDEEFF` and Group ID `0x3344` give `FF35:0040:FD11:22AA:BBCC:DDEE:FF00:3344`.
 
-This address provides network-level filtering, but the device must subscribe to one multicast address for each such group. The number of addresses is limited by `MaxMcastAddrCount`. Use this policy only when required, for example for groups that contain devices that predate Groupcast.
+This address provides network-level filtering, but the device must subscribe to one multicast address for each such group. The number of addresses is limited by `MaxMcastAddrCount`. Use this policy only when required, for example, for groups that contain devices that predate Groupcast.
 
 ## Auxiliary ACL
 
@@ -100,7 +100,7 @@ The Groupcast limits supersede the legacy Groups cluster minimums when the Group
 
 - The device supports as many group memberships as reported by `MaxMembershipCount` (minimum 10).
 - A single fabric can use at most half (rounded down) of `MaxMembershipCount`. With the default of 10, each fabric can use 5 groups. To support N groups on one fabric, set `MaxMembershipCount` to at least 2 x N.
-- Every endpoint other than the root endpoint can be added to groups.
+- Any endpoint other than the root endpoint can be added to a group.
 - At least four group key sets per fabric are supported.
 - `MaxMcastAddrCount` is at least 1, or at least 4 when the PerGroup feature is supported.
 
@@ -211,7 +211,7 @@ mattertool groupcast read membership <NodeID> 0
 
 ### Add and Remove Endpoints
 
-Add endpoints 2 and 3 to the existing group 1. By default the listed endpoints are added to the existing members:
+Add endpoints 2 and 3 to the existing group 1. By default, the listed endpoints are added to the existing members:
 
 ```sh
 mattertool groupcast join-group 1 '[2,3]' 42 <NodeID> 0
