@@ -8,6 +8,10 @@ Create the reference application project in Simplicity Studio before changing th
 
 Configure the MQTT broker details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
 
+#### AWS Configuration (Optional)
+
+When using AWS IoT Core as the broker, create device certificates first, then provision MQTT settings as described below. See [Setting Up AWS Certificates](matter/{build-docspace-version}/matter-aws-feature/aws-configuration-registration).
+
 ### Provisioning
 
 Provisioning is the primary configuration method and is intended for production. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/). For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
