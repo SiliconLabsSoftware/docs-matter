@@ -18,7 +18,7 @@ To maintain reliable operation and avoid visible light flickering when the switc
 
 ## Matter Device Type Selection
 
-In Matter terminology, a *Switch* device type sends commands to control another device. A neutral-less smart switch, however, receives commands (such as On/Off or Level Control) from a Matter controller and directly controls the connected load (for example, through a solid-state relay).
+In Matter terminology, a *Switch* device type sends commands to control another device. A neutral-less smart switch receives commands (such as On/Off or Level Control) from a Matter controller and directly controls the connected load (for example, through a solid-state relay).
 
 - **Matter 1.4 and later**: A wall-mounted switch used to retrofit an existing installation should use the **Mounted On/Off Control** (`MountedOnOffControl`) or **Mounted Dimmable Control** device type. A Mounted On/Off Control is a fixed device that provides power to a connected device or power circuit and switches that power on or off. This device type is intended for wall-mounted or hardwired load controllers.
 - **Prior to Matter 1.4**: Devices can use the device type of the controlled load (for example, On/Off Light).
