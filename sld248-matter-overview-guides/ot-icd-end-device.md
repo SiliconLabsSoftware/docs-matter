@@ -57,4 +57,4 @@ To build an ICD example application within Simplicity Studio, see [Matter ICD Ex
 
 ## EM4
 
-A Matter over Thread LIT ICD can enter EM4, a deeper sleep than EM2, during a long idle period. SIT ICDs stay in EM2. See [EM4 Low Power Mode for Matter over Thread](/matter/{build-docspace-version}/matter-overview-guides/matter-em4).
+During a long idle period, a Matter over Thread LIT ICD can enter EM4, which uses less power than EM2. SIT ICDs remain in EM2. See [EM4 Low Power Mode for Matter over Thread](/matter/{build-docspace-version}/matter-overview-guides/matter-em4).
