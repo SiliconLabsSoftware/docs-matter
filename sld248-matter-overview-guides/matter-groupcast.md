@@ -144,7 +144,7 @@ The following example applications include the Groupcast cluster:
 | `CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT` | 10                                               | Value reported by `MaxMembershipCount`. Each fabric can use half of it. Increase it if your product requires more groups. Each group consumes persistent storage. |
 | `MaxMcastAddrCount`                          | 4                                                | Fixed in the current SDK. It is not configurable.                                                                                                                 |
 
-`CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT` is not exposed as a component configuration option. Override it in the application's `include/CHIPProjectConfig.h` header (for example `examples/lighting-app/silabs/include/CHIPProjectConfig.h` in the Matter SDK):
+`CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT` is not exposed as a component configuration option. Override it in the application's `include/CHIPProjectConfig.h` header (for example, `examples/lighting-app/silabs/include/CHIPProjectConfig.h` in the Matter SDK):
 
 ```cpp
 #define CHIP_CONFIG_MAX_GROUPCAST_MEMBERSHIP_COUNT 20
@@ -185,7 +185,7 @@ In Matter 1.7, the Groups cluster is soft deprecated. The Groups commands are st
 
 The following examples use `mattertool`/`chip-tool` on the Matter Hub to configure groups with the Groupcast cluster commands. The Groupcast cluster is on endpoint 0, so the destination endpoint is always `0`. Replace `<NodeID>` with the node ID of your device.
 
-Mandatory command fields are positional arguments. Optional fields are passed as named options, for example `--Key`.
+Mandatory command fields are positional arguments. Optional fields are passed as named options, for example, `--Key`.
 
 ### Create a Group
 
@@ -195,9 +195,9 @@ Create group 1 with endpoint 1 as a member, using a new key set 42 and a 16-byte
 mattertool groupcast join-group 1 '[1]' 42 --Key hex:d0d1d2d3d4d5d6d7d8d9dadbdcdddedf <NodeID> 0
 ```
 
-The key set ID must not already exist on the device. To join a group with an existing key set (for example one created through the Group Key Management cluster, or by a previous `join-group`), omit the `--Key` option.
+The key set ID must not already exist on the device. To join a group with an existing key set (for example, one created through the Group Key Management cluster or by a previous `join-group`), omit the `--Key` option.
 
-To also generate the auxiliary ACL entries for the group, add `--UseAuxiliaryACL 1`. To use a per-group multicast address instead of the shared IANA address, add `--McastAddrPolicy 1` (requires the PerGroup feature):
+To generate auxiliary ACL entries for the group, add `--UseAuxiliaryACL 1`. To use a per-group multicast address instead of the shared IANA address, add `--McastAddrPolicy 1` (requires the PerGroup feature):
 
 ```sh
 mattertool groupcast join-group 1 '[1]' 42 --Key hex:d0d1d2d3d4d5d6d7d8d9dadbdcdddedf --UseAuxiliaryACL 1 <NodeID> 0
@@ -267,5 +267,3 @@ mattertool groupsettings add-keysets 0x002A 0 0x000000000021dfe0 hex:d0d1d2d3d4d
 mattertool groupsettings bind-keyset 0x0001 0x002A
 mattertool onoff toggle 0xFFFFFFFFFFFF0001 1
 ```
-
-For more information on groupcasting with `mattertool`, see the Matter Scenes Quick Start Guide.
