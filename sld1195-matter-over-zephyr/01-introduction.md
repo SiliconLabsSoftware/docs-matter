@@ -12,11 +12,11 @@ The following board targets have configurations in the Silicon Labs All-Devices 
 
 ### SiWx917
 
-SiWx917 provides Matter over Wi-Fi. The SiWG917 network processor (NWP) runs separate WiseConnect connectivity firmware. Flash the NWP image that matches your Zephyr and `hal_silabs` release once per release, as described in [Set up the Zephyr workspace](02-setup-zephyr.md#flash-the-siwx917-nwp-firmware). The application image does not replace the NWP firmware. Without matching NWP firmware, the board can hang during Wi-Fi initialization (`sl_wifi_init`).
+SiWx917 provides Matter over Wi-Fi. The SiWG917 network processor (NWP) runs separate WiseConnect connectivity firmware. Flash the NWP image that matches your Zephyr and `hal_silabs` releases once per release, as described in [Set up the Zephyr workspace](02-setup-zephyr.md#flash-the-siwx917-nwp-firmware). The application image does not replace the NWP firmware. Without matching NWP firmware, the board can hang during Wi-Fi initialization (`sl_wifi_init`).
 
-SiWx917 application builds produce a `.rps` firmware image. Flash the application `.rps` with Simplicity Commander (directly or through `west flash`). J-Link cannot load the application image on SiWG917. Use `west attach -r jlink` only for debugging after the image is already flashed. Do not use `--sysbuild` or MCUboot for these boards as that path applies only to the EFR32 and MGM targets.
+SiWx917 application builds produce a `.rps` firmware image. Flash the application `.rps` image with Simplicity Commander, either directly or through `west flash`. J-Link cannot load the application image on SiWG917. Use `west attach -r jlink` only to debug after the image has been flashed. Do not use `--sysbuild` or MCUboot for these boards; that path applies only to EFR32 and MGM targets.
 
-The All-Devices application includes board overlays for the following targets only:
+The All-Devices application includes board overlays only for the following targets:
 
 | Board Target      | Radio Board |
 | ----------------- | ----------- |
