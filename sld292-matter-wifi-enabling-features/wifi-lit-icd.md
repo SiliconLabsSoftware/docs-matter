@@ -24,7 +24,7 @@ Configure the LIT ICD behavior through the ICD Management Cluster attributes. Se
 ```cpp
 #define SL_IDLE_MODE_DURATION_S 3600    // Idle Mode Duration in seconds (increase for LIT power savings)
 #define SL_ACTIVE_MODE_DURATION_MS 0    // Active Mode Duration in milliseconds
-#define SL_ACTIVE_MODE_THRESHOLD 5000   // Active Mode Threshold in milliseconds
+#define SL_ACTIVE_MODE_THRESHOLD 5000   // Active Mode Threshold in milliseconds (minimum 5000 ms for LIT)
 ```
 
 Enable LIT ICD support in `ICDServerBuildConfig.h` by setting the following defines to `1` (enabled by default in the Multi-Sensor application):
@@ -53,4 +53,7 @@ To build a Matter over Wi-Fi LIT ICD application, such as the Wi-Fi Multi-Sensor
 3. Enable the LIT device configurations in `ICDServerBuildConfig.h`, and set the ICD configurations in `sl_matter_icd_config.h` or in the `ICD Server Configuration` component based on the application.
 4. *(Recommended for power measurements)* Install the `matter_platform_low_power` component to disable the CLI, LCD/display, UART, and logging peripherals.
 5. Build and flash the application, then commission the device to a Matter ecosystem over BLE + Wi-Fi.
+
+   > **Note**: A LIT-capable device operates in SIT mode until a Matter controller/ecosystem registers as an ICD client (Check-In Protocol). Ensure your ecosystem or controller supports LIT ICD client registration when testing LIT sleep behavior.
+
 6. Measure power consumption with the Simplicity Studio Energy Profiler or an external power meter, as described in [Power Measurements for Wi-Fi Devices](./wifi-sleepy-end-device.md#power-measurements-for-wi-fi-devices).
