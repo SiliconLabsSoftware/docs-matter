@@ -13,7 +13,7 @@ During Idle Mode, the device disconnects from the Wi-Fi access point (AP) and en
 Reconnecting uses energy, so the Idle Mode duration determines whether LIT saves power:
 
 - **Short Idle Mode durations** (for example, 10 minutes): The reconnection energy can outweigh the sleep savings compared with Listen Interval-based SIT sleep.
-- **Longer Idle Mode durations**: LIT disconnect/reconnect sleep provides lower average power consumption than SIT sleep, compared with a 1-second Listen Interval.
+- **Longer Idle Mode durations**: LIT disconnect/reconnect sleep provides lower average power consumption than SIT sleep with a 1-second Listen Interval.
 
 ## Configuration
 
