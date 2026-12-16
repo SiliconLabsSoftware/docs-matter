@@ -41,7 +41,7 @@ For a detailed description of the ICD Management Cluster attributes, the Check-I
 
 The Matter Wi-Fi Multi-Sensor sample application supports LIT ICD operation on SiWx917 SoC development kits (Pro Kit / WPK and Explorer Kit).
 
-- **Onboard sensors vs. simulated values**: On Pro Kits with the onboard `Si7021` temperature and humidity sensor, the application reads real sensor values. Kits without an onboard sensor use simulated values, which report more often and increase power consumption.
+- **Onboard sensors vs. simulated values**: On Pro Kits with the onboard `Si7021` temperature and humidity sensor, the application reads real sensor values. Kits without an onboard sensor use simulated values, which are reported more frequently and increase power consumption.
 - **UULP pin limitation**: In deep sleep, only Ultra-Ultra-Low-Power (UULP) peripherals can wake the SiWx917 SoC. On the development kit, `BTN0` is mapped to a UULP pin, but `BTN1` is not and cannot wake the device. Account for this when you trigger user actions, such as occupancy toggles or User Active Mode triggers, while the device is asleep.
 
 ## Building with LIT ICD Functionality
