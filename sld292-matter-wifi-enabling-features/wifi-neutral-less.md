@@ -45,7 +45,7 @@ Consider the following limitations when designing a Matter over Wi-Fi neutral-le
 
 To build a Matter over Wi-Fi Neutral-less Switch application in Simplicity Studio:
 
-1. Create a Matter over Wi-Fi project for your SiWG917 SoC board using the **New Project Wizard**; see [Building the 917 SoC Matter Accessory Devices Using Simplicity Studio](/matter/{build-docspace-version}/matter-wifi-getting-started-example/getting-started-with-soc#building-the-917-soc-matter-accessory-devices-using-simplicity-studio).
+1. Use the **New Project Wizard** to create a Matter over Wi-Fi project for your SiWG917 SoC board; see [Building the 917 SoC Matter Accessory Devices Using Simplicity Studio](/matter/{build-docspace-version}/matter-wifi-getting-started-example/getting-started-with-soc#building-the-917-soc-matter-accessory-devices-using-simplicity-studio).
 2. Enable ICD support by installing the `ICD Management` cluster and its components (`matter_icd_management` and `matter_icd_core`, as applicable), as described in [Building with ICD Functionality](./wifi-sleepy-end-device.md#building-with-icd-functionality).
 3. Navigate to the **Software Components** tab and install the **Neutral-less Switch Wi-Fi** component.
 4. Open `sl_net_application_profile_config.h` and set `SL_NET_APP_PROFILE` to `SL_NET_APP_PROFILE_NEUTRAL_LESS_SWITCH`:
