@@ -14,7 +14,7 @@ Configure the OTA server details below before the [build and flash](../index.md#
 
 Provisioning is the primary configuration method for production. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/). For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
 
-Write the OTA server details to the device with `provision.py`. The downloader reads them from persistent storage at startup, and the provisioned URL becomes the periodic check URL. 
+Use `provision.py` to write the OTA server details to the device. The downloader reads them from persistent storage at startup, and the provisioned URL becomes the periodic check URL.
 
 Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning.
 
