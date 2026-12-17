@@ -10,7 +10,7 @@ The HTTPS client supports TLS 1.3. This configuration uses FreeRTOS Heap3. For t
 
 ## Features
 
-- **Vendor HTTPS Download** — Downloads the firmware image from a vendor-hosted HTTPS server, with no Matter controller required to transfer the update.
+- **Vendor HTTPS Download**: Downloads the firmware image from a vendor-hosted HTTPS server, with no Matter controller required to transfer the update.
 - **One-Shot Update** — Starts a single download on demand with the `https-ota url` shell command.
 - **Periodic Update Check** — Checks a configured URL at a regular interval (every 24 hours by default). The URL is set at build time or at runtime with `https-ota default`.
 - **Download Status and Abort** — Reports the state, offset, downloaded amount, percentage, and last result with `https-ota status`, and cancels an in-progress download with `https-ota abort`.
