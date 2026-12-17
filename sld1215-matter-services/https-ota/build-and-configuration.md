@@ -25,7 +25,7 @@ Run the commands from the `provision` folder of the Matter extension. `provision
 | `--https_password` | `-hp` | HTTP basic-auth password. Optional.                               |
 | `--https_root_ca`  | `-hr` | Path to the CA certificate file that signed the server cert.      |
 
-`SL_MATTER_HTTP_TLS_HOSTNAME` cannot be provisioned, and `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` always comes from the header. The TLS hostname is taken from the host in the OTA URL, so the provisioned URL host must match the server certificate. If no CA is provisioned, the CA already at the default NWP certificate index is used.
+`SL_MATTER_HTTP_TLS_HOSTNAME` cannot be provisioned, and `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` always comes from the header. The TLS hostname is taken from the host in the OTA URL. The URL host must therefore match the server certificate. If no CA is provisioned, the CA already at the default NWP certificate index is used.
 
 The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`-bz`) sets the maximum size of one argument.
 
