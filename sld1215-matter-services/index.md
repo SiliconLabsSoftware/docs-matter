@@ -31,7 +31,7 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
 
 ## Prerequisites
 
-- **Board** — SiWx917 BRD4338A
+- **Board**: SiWx917 BRD4338A
 - **Reference application**: Dual-stack Thermostat (`matter_wifi_soc_thermostat_dual_stack_freertos`)
 - **Network**: Wi-Fi access point, with the following on the same network as needed:
   - An MQTT broker, such as Mosquitto (MQTT Services)
