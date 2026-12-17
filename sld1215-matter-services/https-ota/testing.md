@@ -28,7 +28,7 @@ chip-tool pairing ble-wifi 1 <SSID> <PSK> 20202021 3840
 # Expect successful commissioning in chip-tool log
 ```
 
-Commissioning brings Wi-Fi up, and the HTTPS OTA client initializes once connectivity is established. A download does not start automatically. Request it from the Matter shell, as described in [Start a One-Shot Download](#4-start-a-one-shot-download).
+Commissioning brings up Wi-Fi. The HTTPS OTA client initializes once connectivity is established. A download does not start automatically. Request it from the Matter shell, as described in [Start a One-Shot Download](#4-start-a-one-shot-download).
 
 ## 3. Confirm the HTTPS Client Is Ready
 
