@@ -54,3 +54,7 @@ Matter exposes some defines to configure the polling intervals of the OpenThread
 For Matter configuration, see the [Matter ICD](/matter/{build-docspace-version}/matter-overview-guides/matter-icd#configuration) documentation.
 
 To build an ICD example application within Simplicity Studio, see [Matter ICD Example Guide](/matter/{build-docspace-version}/matter-overview-guides/matter-icd#enabling-building).
+
+## EM4
+
+During a long idle period, a Matter over Thread LIT ICD can enter EM4, which uses less power than EM2. SIT ICDs remain in EM2. See [EM4 Low Power Mode for Matter over Thread](/matter/{build-docspace-version}/matter-overview-guides/matter-em4).
