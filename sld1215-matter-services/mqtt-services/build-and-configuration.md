@@ -6,7 +6,7 @@ Create the reference application project in Simplicity Studio before changing th
 
 ## Build Configuration
 
-Configure the MQTT broker details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
+Configure the MQTT broker details below before the [build and flash](../index.md#build-and-flash) instructions. After flashing, continue to [Testing](./testing.md).
 
 #### AWS Configuration (Optional)
 
