@@ -8,7 +8,7 @@ Configure HTTPS OTA only when evaluating MQTT Services and HTTPS OTA together. F
 
 ## Build Configuration
 
-Configure the OTA server details below before the [build and flash](../index.md#build-and-flash) step. After flashing, continue to [Testing](./testing.md).
+Configure the OTA server details below before the [build and flash](../index.md#build-and-flash) instructions. After flashing, continue to [Testing](./testing.md).
 
 ### Provisioning (Primary)
 
