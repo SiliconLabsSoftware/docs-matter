@@ -22,7 +22,7 @@ MQTT Services uses TLS 1.2 and FreeRTOS Heap3. For this reference application, c
 - **TLS Transport Security**: Encrypts the broker connection with TLS 1.2. Optional server certificate verification through a CA certificate.
 - **Client Authentication**: Supports MQTT username and password authentication, and mutual TLS with a client certificate and private key for brokers that require them.
 - **Allow-List Filtering**: Accepts only the attributes and commands on the product allow-list. Messages for any other endpoint, cluster, attribute, or command are ignored.
-- **Flexible Configuration Source** — Broker settings are set in Simplicity Studio or compiled into the firmware for development.
+- **Flexible Configuration Source**: Broker settings are set in Simplicity Studio or compiled into the firmware for development.
 
 ## Security
 
