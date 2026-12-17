@@ -75,7 +75,7 @@ Configure server details in Simplicity Studio (Software Components), or in the g
 
 ### Build and Flash
 
-1. In VS Code, select the build icon next to the project name.
+1. In VS Code, select the Build icon next to the project name.
 
   ![Open in VS Code and build](./images/open-vscode-build.png)
 
