@@ -18,7 +18,7 @@ MQTT Services uses TLS 1.2 and FreeRTOS Heap3. For this reference application, c
 ## Features
 
 - **Attribute Reporting** — Publishes an MQTT message to the broker whenever an allowed attribute changes.
-- **Command Injection** — Translates MQTT messages received from the broker into Matter cluster commands and invokes them on the device.
+- **Command Injection**: Translates MQTT messages received from the broker into Matter cluster commands and invokes them on the device.
 - **TLS Transport Security**: Encrypts the broker connection with TLS 1.2. Optional server certificate verification through a CA certificate.
 - **Client Authentication**: Supports MQTT username and password authentication, and mutual TLS with a client certificate and private key for brokers that require them.
 - **Allow-List Filtering**: Accepts only the attributes and commands on the product allow-list. Messages for any other endpoint, cluster, attribute, or command are ignored.
