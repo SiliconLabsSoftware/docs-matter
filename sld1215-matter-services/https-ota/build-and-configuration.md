@@ -2,7 +2,7 @@
 
 ## Prerequisite
 
-Create the reference application project in Simplicity Studio before changing these settings. Follow the [Matter Services](../index.md#build-guide) build guide.
+Create the reference application project in Simplicity Studio before configuring HTTPS OTA. Follow the [Matter Services](../index.md#build-guide) build guide.
 
 Configure HTTPS OTA only when evaluating MQTT Services and HTTPS OTA together. For MQTT-only evaluation, leave these fields empty. See [Supported configurations](../index.md#supported-configurations).
 
