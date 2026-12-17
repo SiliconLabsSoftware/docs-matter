@@ -2,7 +2,7 @@
 
 ## Prerequisite
 
-Complete the [Build and Configuration](./build-and-configuration.md) steps, then build and flash the image to the BRD4338A board. See [Build and Flash](../index.md#build-and-flash).
+Complete the [Build and Configuration](./build-and-configuration.md) instructions, then build and flash the image to the BRD4338A board. See [Build and Flash](../index.md#build-and-flash).
 
 This procedure uses the Thermostat reference application. The following endpoint `1`, cluster `0x201` attributes and command are on its allow-list:
 
