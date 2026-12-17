@@ -123,7 +123,7 @@ With the default `0`, the compile-time broker values below are ignored. `SL_MATT
 | `SL_MATTER_MQTT_TLS_CLIENT_KEY`         | `""`                                                              | Client private key in PEM format. Used for mutual TLS only when the client certificate is also set.                                                 |
 | `SL_MATTER_MQTT_CLIENT_USERNAME`        | `""`                                                              | Broker username. Empty (`""`) skips the username.                                                                                                   |
 | `SL_MATTER_MQTT_CLIENT_PASSWORD`        | `""`                                                              | Broker password. Empty (`""`) skips the password.                                                                                                   |
-| `SL_MATTER_MQTT_RECONNECT_INTERVAL_MS`  | `5000`                                                            | Base backoff interval in milliseconds, used when Connect fails while Wi-Fi is up. Delay = `interval * (1 << retryCount)`.                           |
+| `SL_MATTER_MQTT_RECONNECT_INTERVAL_MS`  | `5000`                                                            | Base backoff interval in milliseconds, used when Connect fails while Wi-Fi is up. Delay = `interval * (1 << retryCount), retryCount increments on each retry upto a max retry count of SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF` .                           |
 | `SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF`  | `5`                                                               | Maximum backoff shift. Caps `retryCount` in `(1 << retryCount)`. Maximum delay = `interval * (1 << max)`, up to 32x the base interval by default.   |
 
 
