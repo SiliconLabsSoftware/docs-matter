@@ -14,7 +14,7 @@ The HTTPS client supports TLS 1.3. This configuration uses FreeRTOS Heap3. For t
 - **One-Shot Update** — Starts a single download on demand with the `https-ota url` shell command.
 - **Periodic Update Check** — Checks a configured URL at a regular interval (every 24 hours by default). The URL is set at build time or at runtime with `https-ota default`.
 - **Download Status and Abort** — Reports the state, offset, downloaded amount, percentage, and last result with `https-ota status`, and cancels an in-progress download with `https-ota abort`.
-- **TLS Transport Security** — Encrypts the download with TLS. Optional server certificate verification through a CA certificate, which defaults to the CA at the NWP certificate index when none is set.
+- **TLS Transport Security** — Encrypts the download with TLS. Supports optional server certificate verification with a CA certificate. If no CA is set, the CA at the default NWP certificate index is used.
 - **HTTP Basic Authentication** — Supports an optional username and password for the OTA server.
 - **Coexistence with Matter OTA** — Only one update runs at a time. An HTTPS OTA request is rejected while a Matter OTA download is in progress, and a Matter `AnnounceOTAProvider` is ignored while an HTTPS OTA download is active.
 - **Flexible Configuration Source** — OTA server settings are set in Simplicity Studio or compiled into the firmware for development.
