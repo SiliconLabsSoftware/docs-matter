@@ -72,7 +72,6 @@ Configure server details in Simplicity Studio (Software Components), or in the g
 - [HTTPS OTA — Build and Configuration](./https-ota/build-and-configuration.md)
 
 
-
 ### Build and Flash
 
 1. In VS Code, select the Build icon next to the project name.
