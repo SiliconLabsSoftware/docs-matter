@@ -49,7 +49,7 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
   ![Matter projects home](./images/matter-projects-home.png)
 2. Filter the projects by the keyword **Dual**, then select the dual-stack thermostat reference project.
   ![Filter Dual Stack Thermostat](./images/dual-stack-thermostat-filter.png)
-3. Select target device **BRD4338A**.
+3. Select the target device **BRD4338A**.
   ![Select target BRD4338A](./images/select-target-brd4338a.png)
 4. Configure the project as shown in the screenshot.
   ![Configure project](./images/configure-project.png)
