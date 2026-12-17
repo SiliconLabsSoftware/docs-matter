@@ -16,7 +16,7 @@ When using AWS IoT Core as the broker, create device certificates first, then pr
 
 Provisioning is the primary configuration method for production. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/). For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
 
-Write the broker details to the device with `provision.py`. MQTT Services reads them from persistent storage at startup. 
+Use `provision.py` to write the broker details to the device. MQTT Services reads them from persistent storage at startup.
 
 Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning.
 
