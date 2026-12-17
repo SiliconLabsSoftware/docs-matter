@@ -153,7 +153,7 @@ TLS credential macros are PEM string literals with `\n` at the end of each line.
 
 Do not leave production credentials compiled into the image. Prefer Studio configuration for evaluation, and manufacturing provisioning flows described in [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/) when credentials must not ship in firmware.
 
-## Allow-list customization
+## Allow-list Customization
 
 Allow-list is defined in the platform filter registry (`MqttFilterRegistry.cpp`).
 
