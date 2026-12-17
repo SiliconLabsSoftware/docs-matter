@@ -43,7 +43,7 @@ Leaving `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` empty skips server certificate verif
 ## Documentation
 
 1. [Build and Configuration](./build-and-configuration.md): Broker details, TLS settings, and provisioning.
-2. [Testing](./testing.md) — Commissioning, attribute reports, command injection, and verification with `chip-tool`.
+2. [Testing](./testing.md): Commissioning, attribute reports, command injection, and verification with `chip-tool`.
 
 Before configuring MQTT Services, create the project by following the [Matter Services](../index.md) build guide.
 
