@@ -23,7 +23,7 @@ The HTTPS client supports TLS 1.3. This configuration uses FreeRTOS Heap3. For t
 
 - **Board and reference application** — See [Matter Services - Prerequisites](../index.md#prerequisites).
 - **Network** — Wi-Fi access point with a local HTTPS server that supports Range requests, on the same LAN as the board.
-- **Tools** — `chip-tool` or another commissioning tool, and a serial terminal attached to the device console (Matter shell)
+- **Tools** — `chip-tool` or another commissioning tool, and a serial terminal attached to the device console (Matter shell).
 
 ## Documentation
 
