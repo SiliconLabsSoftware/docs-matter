@@ -54,7 +54,7 @@ The service lifecycle is owned by `BaseApplication`, not by an application task.
 1. After commissioning completes, or on `kWiFiConnectivityChange` with `kConnectivity_Established` while provisioned, `BaseApplication::OnPlatformEvent` calls `MatterMqttClient::Init()`.
 2. The `MatterMqttClient` Init and Connect sequence runs Connect from `OnInitDone`. On Connect success, the MQTT layer initializes and subscribes to one wildcard command topic.
 3. On `kWiFiConnectivityChange` with `kConnectivity_Lost`, `MatterMqttClient::Disconnect()` runs and the MQTT layer shuts down.
-4. If the initial connection fails, or the connection to the broker drops (connection timeout), the MQTT layer shuts down and the client schedules a reconnect with exponential backoff, using the configured reconnect settings. Reconnect attempts are skipped while Wi-Fi is down.
+4. If the initial connection fails, or the connection to the broker drops (connection timeout), the MQTT layer shuts down and the client schedules a reconnect with exponential backoff, using the configured reconnect settings. Reconnect attempts are skipped while Wi-Fi is down. Refer to the description of [SL_MATTER_MQTT_RECONNECT_INTERVAL_MS and SL_MATTER_MQTT_RECONNECT_MAX_BACKOFF](./build-and-configuration.md#configure-manually)
 5. Writes to allowed attributes publish MQTT reports. Inbound commands on the wildcard topic are checked for a valid topic format and filtered before they are injected as Matter commands.
 
 Event types are defined in `third_party/matter_sdk/src/include/platform/CHIPDeviceEvent.h` (`DeviceEventType`). MQTT start and stop are registered through `PlatformMgr().AddEventHandler(OnPlatformEvent, 0)` in `BaseApplication`.
