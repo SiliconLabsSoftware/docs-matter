@@ -101,7 +101,7 @@ For development builds, the OTA server details can be compiled into the firmware
 
 Alternatively, set `SL_MATTER_ENABLE_HTTPS_OTA_DEFAULT_VALUES` to `1` in `config/sl_matter_https_ota_config.h` and set the symbols below.
 
-Provisioned Values takes precedence over header defined Values.
+Provisioned values take precedence over header-defined values.
 With the default `0`, the compile-time URL and credential values below are ignored. `SL_MATTER_HTTPS_OTA_PERIODIC_TIMEOUT` always applies.
 
 The URL host can be a DNS name or an IPv4 address (IPv6 is not supported), in the format `https://host[:port]/path`. Do not leave production credentials compiled into the image.
