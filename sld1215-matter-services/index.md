@@ -33,7 +33,7 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
 
 - **Board** — SiWx917 BRD4338A
 - **Reference application** — Dual-stack Thermostat (`matter_wifi_soc_thermostat_dual_stack_freertos`)
-- **Network** — Wi-Fi access point, with the following on the same network as needed:
+- **Network**: Wi-Fi access point, with the following on the same network as needed:
   - An MQTT broker, such as Mosquitto (MQTT Services)
   - A web server that supports HTTPS and Range requests (HTTPS OTA, when used)
 - **IPv4** — Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN
