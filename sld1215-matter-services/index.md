@@ -36,7 +36,7 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
 - **Network**: Wi-Fi access point, with the following on the same network as needed:
   - An MQTT broker, such as Mosquitto (MQTT Services)
   - A web server that supports HTTPS and Range requests (HTTPS OTA, when used)
-- **IPv4** — Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN
+- **IPv4**: Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN
 
 
 ## Build Guide
