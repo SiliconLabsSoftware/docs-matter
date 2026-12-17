@@ -8,7 +8,7 @@ Matter Services is a Silicon Labs–specific set of features that allows a Matte
 | Feature                                   | Description                                                                                                                                                                              |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [MQTT Services](./mqtt-services/index.md) | Translates between the MQTT layer and the Matter layer. Publishes selected Matter attribute changes to an MQTT broker over TLS, and converts MQTT command messages into Matter commands. |
-| [HTTPS OTA](./https-ota/index.md)         | Downloads a firmware image from a vendor-hosted web server over TLS and updates the device, alongside the standard Matter OTA (BDX) method.                                              |
+| [HTTPS OTA](./https-ota/index.md)         | Downloads a firmware image from a vendor-hosted web server over TLS and updates the device, alongside the standard Matter OTA Bulk Data Exchange (BDX) method.                                              |
 
 
 ## Architecture
@@ -36,7 +36,7 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
 - **Network** — Wi-Fi access point, with the following on the same network as needed:
   - An MQTT broker, such as Mosquitto (MQTT Services)
   - A web server that supports HTTPS and Range requests (HTTPS OTA, when used)
-- **IPv4** — Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN
+- **IPv4** — Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN (Already taken care inside the app slcp).
 
 
 ## Build Guide
