@@ -85,7 +85,7 @@ After Connect, the service opens one command subscription:
 
 - **Subscription topic**: `matterv1/{nodeId}/+/+/cmd/+`. The three `+` wildcards match the endpoint, cluster, and command ID levels.
 - **Endpoint filtering**: Root endpoint `0` is rejected by `IsEndpointAllowed`. Any other endpoint must be configured and enabled, and the cluster command must pass the filter, before it is invoked.
-- **Command dispatch** — Filtered inbound commands are dispatched into Matter invoke.
+- **Command dispatch**: Filtered inbound commands are dispatched into Matter invoke.
 
 Topic formats:
 
