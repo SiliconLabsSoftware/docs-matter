@@ -1,12 +1,12 @@
 # New Features
 
 ## New Features for 2.10.0-1.6.1
-- **Quality-tested Matter 1.6.1 for Thread and Wi-Fi:** This release provides a quality-tested Matter 1.6.1 solution for Thread on EFR32 MG24, MG26, and MG30 devices, and for Wi-Fi on SiWG917 and MG24 with SiWN917.
-- **EM4 deep-sleep support for Matter over Thread LIT ICDs:** You can enable EM4, the deepest sleep mode, on Matter over Thread LIT ICD devices. EM4 lowers sleep current below EM2 during long idle periods, extending battery life for sleepy sensors and other battery-powered products.
-- **Matter on Zephyr:** You can build Matter for Thread (IEEE 802.15.4 Series 2) and Wi-Fi (SiWx917) through the All-Devices Zephyr application with factory data, MCUBoot, and OTA support. Thread builds use native OpenThread endpoints by default; Wi-Fi builds use the Zephyr network stack.
-- **Matter with AWS MQTTS and HTTPS dual-stack thermostat:** On SiWx917, you can run Matter over Wi-Fi alongside direct AWS IoT Core connectivity (secure MQTT) and an HTTPS vendor OTA downloader without replacing Matter operation. Use the Wi-Fi thermostat dual-stack reference app to combine these services on one platform, see [Matter Services](https://docs.silabs.com/matter/2.10.0/matter-services/index).
-- **Multi-sensor LIT app for Matter over Wi-Fi:** You can use the SiWx917 Wi-Fi multi-sensor app to build low-power Long Idle Time (LIT) ICD sensors that report occupancy, temperature, and humidity.
-- **Neutral-less switch for Matter over Wi-Fi:** You can build Matter over Wi-Fi switches on SiWx917 for wall switches with no neutral wire. Wi-Fi power settings are tuned for the neutral-less power budget, see [Matter over Wi-Fi Neutral-less Switch](https://docs.silabs.com/matter/2.10.0/matter-wifi-enabling-features/wifi-neutral-less).
+- **Matter 1.6.1 for Thread and Wi-Fi:** The release provides a quality-tested Matter 1.6.1 solution for Thread on EFR32 MG24, MG26, and MG30 devices, and for Wi-Fi on SiWG917 and MG24 with SiWN917.
+- **EM4 deep sleep for Matter over Thread LIT ICDs:** Matter over Thread LIT ICD devices support EM4, which lowers sleep current below EM2 during long idle periods and can extend battery life for sleepy sensors and other battery-powered products. See [EM4 Low Power Mode for Matter over Thread](https://docs.silabs.com/matter/2.10.0/matter-overview-guides/matter-em4).
+- **Matter on Zephyr:** The All-Devices Zephyr application supports Matter over Thread (IEEE 802.15.4 Series 2) and Wi-Fi (SiWx917), with factory data, MCUBoot, and OTA support. Thread builds use native OpenThread endpoints by default; Wi-Fi builds use the Zephyr network stack. See [Matter with Zephyr](https://docs.silabs.com/matter/2.10.0/matter-over-zephyr).
+- **AWS MQTTS and HTTPS with Matter:** On SiWx917, the Wi-Fi thermostat dual-stack reference app runs Matter over Wi-Fi alongside secure MQTT connectivity to AWS IoT Core and an HTTPS vendor OTA downloader. 
+- **Multi-sensor LIT app for Matter over Wi-Fi:** The SiWx917 Wi-Fi multi-sensor app supports low-power Long Idle Time (LIT) ICD sensors that report occupancy, temperature, and humidity. See [Matter over Wi-Fi Long Idle Time (LIT) Intermittently Connected Devices (ICD)](https://docs.silabs.com/matter/2.10.0/matter-wifi-enabling-features/wifi-lit-icd).
+- **Neutral-less switch for Matter over Wi-Fi:** SiWx917 supports Matter over Wi-Fi wall switches without a neutral wire, with Wi-Fi power settings tuned for the neutral-less power budget. See [Matter over Wi-Fi Neutral-less Switch](https://docs.silabs.com/matter/2.10.0/matter-wifi-enabling-features/wifi-neutral-less).
 
 ## New Features for v2.9.2-1.6
 None
