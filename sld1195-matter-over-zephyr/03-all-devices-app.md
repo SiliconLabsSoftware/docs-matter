@@ -20,6 +20,8 @@ Keep the `zephyr` directory name because the application's sysbuild configuratio
 
 ## Build and Flash
 
+### EFR32 (Thread)
+
 Build the application for the EFR32xG26 Radio Board BRD4118A:
 
 ```sh
@@ -35,15 +37,45 @@ Connect the board, and then flash the images:
 west flash -d build/all-devices-app
 ```
 
-## Select Device Types
+### SiWx917 (Wi-Fi)
 
-Open the application's text-based configuration interface from its image build directory:
+Build the application for the SiWx917 Radio Board BRD4338A. Do not pass `--sysbuild` as SiWx917 does not use MCUboot. The application is an `.rps` image.
 
 ```sh
-west build -d build/all-devices-app/zephyr -t menuconfig
+west build -p always -b siwx917_rb4338a \
+	applications/all-devices-app/zephyr -d build/all-devices-app
 ```
 
-Under **Matter device types**, select the required device types, save your selections, and exit. Rebuild without `-p always` to preserve these settings:
+Flash the NWP firmware before the first application flash if you have not already done so. See [Flash the SiWx917 NWP firmware](02-setup-zephyr.md#flash-the-siwx917-nwp-firmware).
+
+Connect the board, and then flash the application:
+
+```sh
+west flash -d build/all-devices-app
+```
+
+Or flash the RPS image with Simplicity Commander:
+
+```sh
+commander flash build/all-devices-app/zephyr/zephyr.rps
+```
+
+By default, flash the unsigned `zephyr.rps` image. If the board must boot a protected image, set one of these in the application configuration:
+
+- `CONFIG_SIWX91X_SIGN_KEY`: path to a PEM private key. The build signs the firmware with that key.
+- `CONFIG_SIWX91X_MIC_KEY`: 32 hexadecimal digits (an AES-256 key). The build protects the firmware with an AES CBC-MAC integrity check instead of a CRC.
+
+Either setting makes the build produce `zephyr.signed.rps`. Flash that file instead of `zephyr.rps`.
+
+## Select Device Types
+
+Open the application's text-based configuration interface from its image build directory.
+
+```sh
+west build -d build/all-devices-app -t menuconfig
+```
+
+Under **Matter device types**, select the required device types, save your selections, and exit. Rebuild without `-p always` to preserve these settings. For example:
 
 ```sh
 west build -d build/all-devices-app
