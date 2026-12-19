@@ -1,0 +1,56 @@
+# Matter Flash and RAM Memory Requirements
+
+Hardware that runs Matter protocol applications must provide enough flash and RAM for the Matter stack, network stacks, and the application. On Silicon Labs platforms, memory availability and partitioning also depend on the device family and how shared resources are allocated between the application processor and the network processor.
+
+This page summarizes **application flash and RAM footprints** for Silicon Labs Matter over Wi-Fi SoC example applications on SiWx917. For board and kit selection, see [Matter Hardware Requirements](./hardware-requirements.md).
+
+## SiWx917 Platform Memory Map
+
+SiWx917 SoC devices share flash and SRAM between the M4 application processor and the network wireless processor (NWP). Platform memory types, shared SRAM configuration options (for example, 320 KB for M4), flash layout, and related topics are described in [AN1416: SiWx917 SoC Memory Map](https://docs.silabs.com/wiseconnect/latest/wifi-siwx917-soc-memory-map/).
+
+AN1416 covers the platform memory map. It does not list Matter example application footprints. The table on this page provides the Matter-specific application figures.
+
+> **Note:** Leftover application RAM after static allocations is typically available to the heap (`.heap`). On SiWx917 Matter SoC builds, reserved RAM, including the heap, commonly fills the configured M4 SRAM window (about 320 KB for the default Matter configuration).
+
+## How These Numbers Were Measured
+
+| Item | Value |
+| --- | --- |
+| Board | BRD4338A (SiWx917 Wi-Fi 6 and Bluetooth LE SoC) |
+| Transport | Matter over Wi-Fi + BLE commissioning |
+| Build type | Release with Link Time Optimization (LTO) (`toolchain_gcc_lto` + `make release`) |
+| Tool | `arm-none-eabi-size -A` on the application `.out` |
+
+**Flash** is the sum of application image sections stored in flash, read-only data, code (`.text`), initialized data (`.data`), and the application NVM reserve (`.nvm`). Debug sections are excluded.
+
+**RAM** is the sum of the sections that occupy application SRAM at runtime, including `text_ram`, `.data`, `.bss`, `.stack`, `.heap`, and uDMA buffers.
+
+Values are in kilobytes (KB), rounded to one decimal place (1 KB = 1024 bytes).
+
+## Matter Over Wi-Fi SoC (BRD4338A)
+
+The following table lists memory requirements for Matter over Wi-Fi SoC FreeRTOS example applications built for BRD4338A (Release + LTO).
+
+| Sample | Flash (KB) | RAM (KB) |
+| --- | ---: | ---: |
+| Platform Template | 462 | 155 |
+| Refrigerator | 485 | 180 |
+| Air Quality Sensor | 494 | 180 |
+| Fan Control | 494 | 180 |
+| Range Hood | 494 | 180 |
+| Oven | 495 | 181 |
+| On/Off Plug | 515 | 182 |
+| Closure | 509 | 181 |
+| Thermostat | 510 | 182 |
+| Multi Sensor | 516 | 185 |
+| Lighting | 532 | 184 |
+| Light Switch | 532 | 180 |
+| Lock | 523 | 183 |
+| EVSE | 543 | 183 |
+| Thermostat (Dual Stack) | 604 | 183 |
+
+### Notes
+
+- The values are for the default Matter Extension example configuration on BRD4338A with LTO enabled. They can change between Matter Extension releases and when optional components are enabled, such as LCD, Matter shell, logging, and AWS/DIC.
+- For a custom device type that does not match an example exactly, start from the closest Matter example (for example, thermostat-like products can start from the Thermostat example).
+- Shared non-application flash and SRAM layout details remain in [AN1416](https://docs.silabs.com/wiseconnect/latest/wifi-siwx917-soc-memory-map/).
