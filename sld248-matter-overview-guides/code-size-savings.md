@@ -2,6 +2,8 @@
 
 Silicon Labs' Matter example applications come out of the box with various ease-of-life components allowing for a smoother development process (LCD functionality, debugging capability, Matter shell, etc). These components bring along with them some increase in the size of resulting application's image.
 
+For measured Flash and RAM footprints of Matter over Wi-Fi SoC examples, see [Matter Flash and RAM Memory Requirements](/matter/{build-docspace-version}/matter-prerequisites/memory-requirements).
+
 To reduce the total size of your application's image while still maintaining basic core Matter functionality, you can take a few steps:
 
 1. Remove optional components from the Matter Project in Studio that may not be needed for a certain application. For example, removing the components Matter Display and Matter QR Code Display will save flash by disabling the LCD screen.

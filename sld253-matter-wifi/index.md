@@ -8,6 +8,7 @@ Before running the Matter Wi-Fi demo or developing for Wi-Fi, make sure that you
 
 - [Matter Hardware Requirements](/matter/{build-docspace-version}/matter-prerequisites/hardware-requirements)
 - [Matter Software Requirements](/matter/{build-docspace-version}/matter-prerequisites/software-requirements)
+- [Matter Flash and RAM Memory Requirements](/matter/{build-docspace-version}/matter-prerequisites/memory-requirements)
 
 ## Step 2: Building the chip-tool for Wi-Fi
 
