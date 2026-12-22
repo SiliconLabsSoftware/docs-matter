@@ -1,6 +1,6 @@
 # HTTPS OTA — Build and Configuration
 
-## Prerequisite
+## Prerequisites
 
 Create the reference application project in Simplicity Studio before configuring HTTPS OTA. Follow the [Matter Services](../index.md#build-guide) build guide.
 
