@@ -1,6 +1,6 @@
 # HTTPS OTA — Testing
 
-## Prerequisite
+## Prerequisites
 
 Complete the [Build and Configuration](./build-and-configuration.md) steps, then build and flash the image to the BRD4338A board. For more information to build and flash the image, see [Build and Flash](../index.md#build-and-flash).
 
