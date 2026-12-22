@@ -322,7 +322,7 @@ the offset of the application's `storage` partition, and `flash_size` must match
 the partition size. These values refer to the partition, not the device's total flash size.
 If you change the application's partition layout, update these settings before provisioning.
 
-The [All-Devices application](../sld9999-matter-zephyr/03-all-devices-app.md)
+The [All-Devices application](../sld9999-matter-over-zephyr/03-all-devices-app.md)
 uses Silicon Labs provisioning data when built with `CONFIG_CHIP_FACTORY_DATA=y`.
 
 Provision the device before running an application that requires factory data.
