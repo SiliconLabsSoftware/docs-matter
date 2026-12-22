@@ -76,8 +76,8 @@ The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`
 
 ## Build, Flash, and Test
 
-1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
-2. Test HTTPS OTA. See [Testing](./testing.md).
+1. To build and flash the image, see [Build and Flash](../index.md#build-and-flash).
+2. To test HTTPS OTA, see [Testing](./testing.md).
 
 ## Developer Notes: Header Defines
 
@@ -95,7 +95,7 @@ For development builds, the OTA server details can be compiled into the firmware
 
    ![Matter HTTPS Vendor OTA configuration page](../images/https_ota_config.png)
 
-5. Turn on **Enable HTTPS OTA default values**, then fill in the fields.
+5. Turn on **Enable HTTPS OTA default values**, then fill the fields.
 
 ### Configure manually
 
