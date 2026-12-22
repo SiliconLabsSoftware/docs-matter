@@ -38,10 +38,7 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
   - A web server that supports HTTPS and Range requests (HTTPS OTA, when used)
 - **IPv4**: Enable IPv4 in the Matter Wi-Fi config when the broker or OTA server is reached by DNS name or IPv4 on the LAN (Already taken care inside the app slcp).
 
-
 ## Build Guide
-
-
 
 ### Creating the Reference Project in Studio
 
@@ -60,15 +57,12 @@ HTTPS OTA alone is not a supported evaluation path for this example yet. Leave H
    > ![Force generate](./images/force-generate.png)
 6. After generation succeeds, select **Open in VS Code**.
 
-
-
 ### Configuration
 
 Configure server details in Simplicity Studio (Software Components), or in the generated header files for development. MQTT broker settings are required. HTTPS OTA server settings are required only when evaluating HTTPS OTA.
 
 - [MQTT Services — Build and Configuration](./mqtt-services/build-and-configuration.md)
 - [HTTPS OTA — Build and Configuration](./https-ota/build-and-configuration.md)
-
 
 ### Build and Flash
 
