@@ -12,8 +12,6 @@ The Matter Hub image is intended to be flashed onto an SD card for a Raspberry P
 
 https://www.silabs.com/documents/public/software/SilabsMatterPi_2.10.0-1.6.1-extension.zip
 
-> **Note:** This release uses the same MatterHub image as the 2.9.0 release.
-
 ## Radio Co-Processor (RCP) Images
 
 The Radio Co-Processor firmware is used to turn an EFR into an RCP that can be used with a Raspberry Pi to allow the Raspberry Pi's Open Thread Border Router to access the Thread network. Radio Co-Processor (RCP) images are available in the Assets section of this page:
