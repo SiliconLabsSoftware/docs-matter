@@ -1,7 +1,7 @@
 # Introduction
 Matter EVSE is a relatively new device type, and ecosystem support for it is still limited. Support for commissioning and controlling an EVSE may therefore vary across Matter controllers and smart home platforms. Therefore, in this guide the chip-tool/mattertool is used in order to commission and control this device. 
 
-# Extend the Matter over Thread EVSE Sample with a Simulated EV
+## Extend the Matter over Thread EVSE Sample with a Simulated EV
 
 The Matter over Thread EVSE sample demonstrates an Electric Vehicle Supply Equipment (EVSE) device running on a Silicon Labs EFR32 SoC.
 
@@ -21,7 +21,7 @@ Using the simulated EV together with Matter commands such as `EnableCharging` an
 
 The existing EVSE state machine handles the transition to `PluggedInCharging` when the EV requests energy and charging is enabled.
 
-# Create the Matter Over Thread EVSE Example
+## Create the Matter Over Thread EVSE Example
 
 In Simplicity Studio, create the EVSE example:
 
@@ -39,7 +39,7 @@ In Simplicity Studio, create the EVSE example:
 
 ![EVSE SLCP](./images/EVSE-SLCP.png)
 
-# Extend the Application with CustomerAppTask
+## Extend the Application with CustomerAppTask
 
 The EVSE example provides `CustomerAppTask.h` and `CustomerAppTask.cpp` for adding application-specific behavior. Use these files instead of modifying the generated `AppTask.cpp`.
 
@@ -70,7 +70,7 @@ private:
 
 This approach keeps the EV simulation changes isolated from the base EVSE application and prevents application-specific changes from being lost when generated files are regenerated or the project is upgraded. For more information about app customization, see [Extending Base App Implementation](/matter/{build-docspace-version}/matter-references/custom-matter-device/#extending-base-app-implementation).
 
-# Add the Simulated EV
+## Add the Simulated EV
 
 The EVSE sample provides Matter EVSE functionality, but it does not include a physical or simulated electric vehicle. BTN1 is reserved for an Energy Management action, but the base application does not use it to simulate EV connection or demand.
 To exercise the EVSE state machine without external EV hardware, add a minimal simulated EV. The simulator tracks only the two EV-side conditions required for this demonstration:
@@ -102,7 +102,7 @@ private:
 };
  ```
 
-## Update SimulatedEv.cpp
+### Update SimulatedEv.cpp
 
 ```cpp
 #include "SimulatedEv.h"
@@ -130,11 +130,11 @@ void SimulatedEv::ToggleDemand()
 
 The simulator starts disconnected with no charge demand. No explicit initialization function is required because the snapshot members default to `false`
 
-## Add the Source File to the Build
+### Add the Source File to the Build
 
 Make sure `SimulatedEv.cpp` is included in the application build. Adding the file to the project directory isn't sufficient if the file isn't included in the source list.
 
-# Update CustomerAppTask.h
+## Update CustomerAppTask.h
 
 Use the following methods to integrate the simulated EV:
 
@@ -165,7 +165,7 @@ private:
 };
 ```
 
-# Update Customer.cpp
+## Update Customer.cpp
 Required headers:
 
 
@@ -202,7 +202,7 @@ constexpr uint32_t kLongPressMs = 1000;
 } // namespace
 ```
 
-# Initialize the LEDWidget Instance
+## Initialize the LEDWidget Instance
 
 Override `AppInitImpl()` to initialize the LED instance and turn off the LED:
 
@@ -224,7 +224,7 @@ CHIP_ERROR CustomerAppTask::AppInitImpl()
 }
 ```
 
-# Forward BTN1 Press and Release Events
+## Forward BTN1 Press and Release Events
 Override the button handler so that both BTN1 actions reach the Energy Management action event handler while preserving the default BTN0 behavior:
 Override the button handler so that both BTN1 actions reach the Energy Management action event handler while preserving the default BTN0 behavior:
 
@@ -252,7 +252,7 @@ void CustomerAppTask::ButtonEventHandlerImpl(uint8_t button, uint8_t btnAction)
     }
 }
 ```
-# Detect Short and Long Presses
+## Detect Short and Long Presses
 
 Use the press and release timestamps to determine which simulated EV action to perform. A short press toggles the EV connection state. A long press toggles the EV charge-demand state:
 
@@ -308,7 +308,7 @@ void CustomerAppTask::EnergyManagementActionEventHandlerImpl(AppEvent * aEvent)
 
 A long press is recognized when you release BTN1 after holding it for at least one second.
 
-# Report the Simulated EV State
+## Report the Simulated EV State
 `UpdateSimulatedEv()` translates the two simulated EV conditions into the hardware-facing EVSE states:
 
 
@@ -352,13 +352,13 @@ void CustomerAppTask::UpdateSimulatedEv()
 
 The simulated EV reports only the physical EV conditions. The EVSE delegate handles higher-level transitions such as `PluggedInCharging`.
 
-# Expected Behavior
+## Expected Behavior
 
 The application can now exercise the first three EVSE states directly:
 
 ![Expected Behavior](./images/ExpectedBehavior.png)
 
-## Commission and Test EVSE Charging with the Matter Controller
+### Commission and Test EVSE Charging with the Matter Controller
 
 Before testing the simulated EV states, commission the device onto the Thread network using `mattertool`.
 
@@ -372,7 +372,7 @@ mattertool startThread
 
 This command creates the Thread network and stores the operational dataset used for commissioning.
 
-## Commission the Device
+### Commission the Device
 
 Commission the EVSE device with:
 
@@ -455,7 +455,7 @@ Expected:
 
 State = 3    -> PluggedInCharging
 
-## Disable Charging
+### Disable Charging
 
 Disable charging with:
 
