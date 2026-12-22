@@ -1,6 +1,6 @@
 # MQTT Services — Testing
 
-## Prerequisite
+## Prerequisites
 
 Complete the [Build and Configuration](./build-and-configuration.md) instructions, then build and flash the image to the BRD4338A board. See [Build and Flash](../index.md#build-and-flash).
 
@@ -60,7 +60,7 @@ mosquitto_pub -h example.com -p 8883 --cafile ./certs/ca.crt -i external_publish
   -m '{"args":{"mode":"1","amount":"1"}}'
 ```
 
-Note: Do not send pretty-printed JSON. A payload with spaces or newlines is rejected.
+> **Note:** Do not send pretty-printed JSON. A payload with spaces or newlines is rejected.
 
 ## 4. Verify the Command with chip-tool
 
