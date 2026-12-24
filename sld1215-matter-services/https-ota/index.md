@@ -21,14 +21,14 @@ The HTTPS client supports TLS 1.3. This configuration uses FreeRTOS Heap3. For t
 
 ## Supported Hardware and Software
 
-- **Board and reference application** — See [Matter Services - Prerequisites](../index.md#prerequisites).
-- **Network** — Wi-Fi access point with a local HTTPS server that supports Range requests, on the same LAN as the board.
-- **Tools** — `chip-tool` or another commissioning tool, and a serial terminal attached to the device console (Matter shell).
+- **Board and reference application**: See [Matter Services - Prerequisites](../index.md#prerequisites).
+- **Network**: Wi-Fi access point with a local HTTPS server that supports Range requests, on the same LAN as the board.
+- **Tools**: `chip-tool` or another commissioning tool, and a serial terminal attached to the device console (Matter shell).
 
 ## Documentation
 
-1. [Build and Configuration](./build-and-configuration.md) — OTA server details, TLS settings, and IPv4.
-2. [Testing](./testing.md) — Image preparation, one-shot download, periodic URL, abort, and coexistence with Matter OTA.
+1. [Build and Configuration](./build-and-configuration.md): OTA server details, TLS settings, and IPv4.
+2. [Testing](./testing.md): Image preparation, one-shot download, periodic URL, abort, and coexistence with Matter OTA.
 
 Before configuring HTTPS OTA, create the project by following the [Matter Services](../index.md) build guide.
 

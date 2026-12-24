@@ -1,20 +1,20 @@
 # HTTPS OTA — Build and Configuration
 
-## Prerequisite
+## Prerequisites
 
-Create the reference application project in Simplicity Studio before configuring HTTPS OTA. Follow the [Matter Services](../index.md#build-guide) build guide.
+Create the reference application project in Simplicity Studio before configuring HTTPS OTA. Follow the [Matter Services](../index.md#build-guide) build guide to create the project.
 
 Configure HTTPS OTA only when evaluating MQTT Services and HTTPS OTA together. For an MQTT-only evaluation, leave the HTTPS OTA fields empty. See [Supported configurations](../index.md#supported-configurations).
 
 ## Build Configuration
 
-Configure the OTA server details below before the [build and flash](../index.md#build-and-flash) instructions. After flashing, continue to [Testing](./testing.md).
+Configure the OTA server details below before building and flashing the image. To build and flash image, see [build and flash](../index.md#build-and-flash). After flashing, continue to [Testing](./testing.md).
 
 ### Provisioning (Primary)
 
 Provisioning is the primary configuration method for production. For details on the tool, see [Matter Provisioning](/matter/{build-docspace-version}/matter-provisioning/). For development builds, the same values can be compiled into the firmware instead. See [Developer Notes: Header Defines](#developer-notes-header-defines).
 
-Use `provision.py` to write the OTA server details to the device. The downloader reads them from persistent storage at startup, and the provisioned URL becomes the periodic check URL.
+Use `provision.py` to write the OTA server details to the device. The downloader reads these values from persistent storage at startup., and the provisioned URL becomes the periodic check URL.
 
 Run the commands from the `provision` folder of the Matter extension. `provision.py` requires Simplicity Commander and SEGGER J-Link, as described in Matter Provisioning.
 
@@ -76,8 +76,8 @@ The parameter definitions are in `https-parameters.yaml`, and `--buffer_size` (`
 
 ## Build, Flash, and Test
 
-1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
-2. Test HTTPS OTA. See [Testing](./testing.md).
+1. To build and flash the image, see [Build and Flash](../index.md#build-and-flash).
+2. To test HTTPS OTA, see [Testing](./testing.md).
 
 ## Developer Notes: Header Defines
 
@@ -95,7 +95,7 @@ For development builds, the OTA server details can be compiled into the firmware
 
    ![Matter HTTPS Vendor OTA configuration page](../images/https_ota_config.png)
 
-5. Turn on **Enable HTTPS OTA default values**, then fill in the fields.
+5. Turn on **Enable HTTPS OTA default values**, then fill the fields.
 
 ### Configure manually
 

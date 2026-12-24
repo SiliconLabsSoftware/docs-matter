@@ -1,6 +1,6 @@
 # MQTT Services — Build and Configuration
 
-## Prerequisite
+## Prerequisites
 
 Create the reference application project in Simplicity Studio before changing these settings. Follow the [Matter Services](../index.md) build guide.
 
@@ -82,8 +82,8 @@ For mutual TLS, write `--mqtt_client_cert` and `--mqtt_client_key` the same way 
 
 ## Build, Flash, and Test
 
-1. Build and flash the image. See [Build and Flash](../index.md#build-and-flash).
-2. Test MQTT Services. See [Testing](./testing.md).
+1. To build and flash the image, see [Build and Flash](../index.md#build-and-flash).
+2. To test MQTT Services, see [Testing](./testing.md).
 
 ## Developer Notes: Header Defines
 

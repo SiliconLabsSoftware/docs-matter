@@ -36,9 +36,9 @@ Leaving `SL_MATTER_MQTT_TLS_CA_CERTIFICATE` empty skips server certificate verif
 
 ## Supported Hardware and Software
 
-- **Board and Reference application** — See [Matter Services - Prerequisites](../index.md#prerequisites)
-- **Network** — Wi-Fi access point with an MQTT broker, such as Mosquitto, on the same LAN as the board
-- **Tools** — `chip-tool` or another commissioning tool, and an MQTT client such as `mosquitto_pub` / `mosquitto_sub`
+- **Board and Reference application**: See [Matter Services - Prerequisites](../index.md#prerequisites)
+- **Network**: Wi-Fi access point with an MQTT broker, such as Mosquitto, on the same LAN as the board
+- **Tools**: `chip-tool` or another commissioning tool, and an MQTT client such as `mosquitto_pub` / `mosquitto_sub`
 
 ## Documentation
 
